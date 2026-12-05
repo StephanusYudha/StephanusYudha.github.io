@@ -1,4 +1,3 @@
-<!doctype html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
@@ -594,4 +593,3 @@
   </script>
 </body>
 </html>
-```[cite: 1]
