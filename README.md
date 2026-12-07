@@ -33,7 +33,7 @@
 <div class="toast" id="toast"></div>
 <script>
 // Isi dengan URL Web App Google Apps Script (/exec) agar semua pengguna otomatis mendapat data terbaru
-const GAS_WEB_APP_URL = '';
+const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxPmarl3_IHCeeajGuDGfwosrK0moS_5jDB8JksCJh8mc-1zk5pSsqXXay7Aevmj2Ic/exec';
 const ADMIN_PASSWORD = 'bkkjtg123';
 const DB_NAME = 'BKK_CloudSync_DB';
 
