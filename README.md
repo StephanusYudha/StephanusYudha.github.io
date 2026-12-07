@@ -4,6 +4,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Form Lembar Kunjungan Nasabah &amp; Monitoring Marketing — PT. BPR BKK JATENG (Perseroda)</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -31,6 +32,7 @@
     };
   </script>
   <style>
+    /* Efek coret salah satu pada Kondisi Agunan */
     .strike-active {
       text-decoration: line-through;
       text-decoration-thickness: 2.5px;
@@ -39,6 +41,7 @@
       opacity: 0.75;
     }
 
+    /* Custom scrollbar halus */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -55,6 +58,7 @@
       background: #94A3B8;
     }
 
+    /* Format cetak A4 yang rapi & bersih */
     @media print {
       @page {
         size: A4 portrait;
@@ -95,6 +99,80 @@
 
   <!-- Toast Notifikasi -->
   <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 no-print" aria-live="polite"></div>
+
+  <!-- Input File Tersembunyi untuk Import Excel (.xlsx, .xls, .csv) -->
+  <input id="importExcelInput" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" class="hidden" />
+
+  <!-- Modal Pratinjau & Konfirmasi Import Excel -->
+  <div id="excelPreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-gradient-to-r from-bkk-navy via-bkk-blue to-bkk-emerald text-white flex items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider font-bold text-amber-300">SheetJS • Pratinjau Import Excel / CSV</span>
+          <h3 id="excelModalTitle" class="text-lg font-bold">Pratinjau Data Nasabah &amp; Pinjaman</h3>
+          <p id="excelModalSubtitle" class="text-xs text-blue-100 mt-0.5">Periksa pencocokan data (Baru vs Update Eksisting) sebelum diterapkan.</p>
+        </div>
+        <button id="closeExcelModalBtn" type="button" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer" aria-label="Tutup modal pratinjau Excel">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Ringkasan Statistik Baris Excel -->
+      <div class="px-6 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="excelSummaryTotal" class="px-3 py-1 rounded-full font-bold bg-slate-200 text-slate-800">0 Baris Terbaca</span>
+          <span id="excelSummaryNew" class="px-3 py-1 rounded-full font-bold bg-emerald-100 text-emerald-800">0 Nasabah Baru</span>
+          <span id="excelSummaryUpdate" class="px-3 py-1 rounded-full font-bold bg-amber-100 text-amber-900">0 Update Eksisting</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="excelApplyModeSelect" class="font-bold text-slate-700">Mode Penerapan:</label>
+          <select id="excelApplyModeSelect" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 focus:border-bkk-emerald outline-none">
+            <option value="UPSERT_ALL">Update &amp; Tambah Semua ke Riwayat/Master</option>
+            <option value="UPSERT_AND_LOAD_FIRST">Update &amp; Tambah + Tampilkan Baris Pertama ke Form</option>
+            <option value="LOAD_SELECTED_ONLY">Hanya Tampilkan / Muat Baris Terpilih ke Form</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tabel Pratinjau Baris Excel -->
+      <div class="p-4 sm:p-6 overflow-y-auto flex-1">
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 uppercase text-[11px] tracking-wider border-b border-slate-200">
+                <th class="px-3 py-2.5 font-bold">Aksi</th>
+                <th class="px-3 py-2.5 font-bold">Status Data</th>
+                <th class="px-3 py-2.5 font-bold">Nama Nasabah</th>
+                <th class="px-3 py-2.5 font-bold">No. Rekening / HP</th>
+                <th class="px-3 py-2.5 font-bold">Produk &amp; Realisasi</th>
+                <th class="px-3 py-2.5 font-bold text-right">Plafond / Baki Debet</th>
+                <th class="px-3 py-2.5 font-bold text-right">Tunggakan (P/B)</th>
+                <th class="px-3 py-2.5 font-bold">Petugas / Lokasi</th>
+              </tr>
+            </thead>
+            <tbody id="excelPreviewTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Footer Modal Pratinjau Excel -->
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <p class="text-[11px] text-slate-500">
+          Pencocokan otomatis berdasarkan <strong>No. Rekening</strong> atau <strong>Nama Nasabah</strong>. Klik <em>Muat ke Form</em> untuk langsung mengisi form.
+        </p>
+        <div class="flex items-center gap-2">
+          <button id="cancelExcelImportBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 transition cursor-pointer">
+            Batal
+          </button>
+          <button id="applyExcelImportBtn" type="button" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-bkk-emerald hover:bg-teal-800 text-white shadow-sm transition cursor-pointer">
+            Terapkan Data Excel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Konfirmasi -->
   <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print">
@@ -170,7 +248,7 @@
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-xs sm:text-sm font-extrabold tracking-wide text-amber-300 uppercase">PT. BPR BKK JATENG (Perseroda)</span>
-              <span class="text-[11px] px-2 py-0.5 rounded-full bg-white/15 text-emerald-100 font-medium">v2.1 • Kunjungan &amp; Marketing</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-white/15 text-emerald-100 font-medium">Kunjungan &amp; Marketing</span>
             </div>
             <h1 class="text-base sm:text-xl font-bold tracking-tight text-white">
               Form Lembar Kunjungan Nasabah &amp; Monitoring Marketing
@@ -194,7 +272,7 @@
           </button>
           <button id="quickPrintBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
             </svg>
             Cetak Form
           </button>
@@ -275,6 +353,18 @@
             <span class="w-2 h-2 rounded-full bg-bkk-blue"></span>
             Input Kunjungan Baru
           </span>
+          <button id="importExcelFormBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            Import Excel
+          </button>
+          <button id="downloadTemplateExcelBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-bkk-emerald border border-teal-200 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Unduh Template Excel
+          </button>
           <button id="fillSampleBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition cursor-pointer">
             Isi Contoh Data
           </button>
@@ -331,7 +421,7 @@
 
         <div class="p-5 sm:p-7 space-y-7 print:p-0 print:space-y-4">
 
-          <!-- BAGIAN 1 -->
+          <!-- BAGIAN 1: DATA KUNJUNGAN & IDENTITAS NASABAH -->
           <section class="space-y-4 print-break-inside-avoid">
             <div class="flex items-center gap-2 pb-2 border-b-2 border-bkk-navy/15 print:border-black">
               <span class="w-6 h-6 rounded-lg bg-bkk-navy text-amber-300 text-xs font-bold flex items-center justify-center print:bg-black print:text-white">1</span>
@@ -373,13 +463,14 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <!-- Identitas Nasabah -->
               <div class="space-y-3 bg-white p-4 print:p-2 rounded-xl border border-slate-200 print:border-black">
-                <p class="text-xs font-bold uppercase tracking-wider text-bkk-emerald print:text-black">Identitas Nasabah</p>
-
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-                  <label for="namaNasabah" class="sm:col-span-4 text-xs font-semibold text-slate-700">Nama Nasabah <span class="text-red-600 no-print">*</span></label>
-                  <div class="sm:col-span-8 flex items-center gap-1.5">
-                    <span class="text-slate-400 font-bold text-xs hidden sm:inline">:</span>
-                    <input id="namaNasabah" name="namaNasabah" type="text" placeholder="Nama lengkap sesuai KTP / usaha" required class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold focus:border-bkk-blue focus:ring-2 focus:ring-bkk-blue/20 outline-none" />
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <p class="text-xs font-bold uppercase tracking-wider text-bkk-emerald print:text-black">Identitas Nasabah</p>
+                  <!-- Pencarian & Pilih Cepat Data Nasabah Terimport / Tersimpan -->
+                  <div class="no-print flex items-center gap-1.5 w-full sm:w-auto">
+                    <input id="quickLookupSearchInput" type="text" placeholder="Cari cepat nasabah / no. rek..." class="w-full sm:w-40 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-[11px] focus:border-bkk-emerald focus:bg-white outline-none" />
+                    <select id="quickLookupNasabahSelect" aria-label="Pilih data nasabah tersimpan atau terimport" class="max-w-[180px] sm:max-w-[210px] rounded-lg border border-teal-300 bg-teal-50/70 px-2 py-1 text-[11px] font-semibold text-bkk-navy focus:border-bkk-emerald outline-none cursor-pointer">
+                      <option value="">-- Pilih Nasabah --</option>
+                    </select>
                   </div>
                 </div>
 
@@ -514,7 +605,7 @@
             </div>
           </section>
 
-          <!-- BAGIAN 2 -->
+          <!-- BAGIAN 2: KONDISI AGUNAN, DEBITUR & TUJUAN -->
           <section class="space-y-3 print-break-inside-avoid">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 pb-2 border-b-2 border-bkk-navy/15 print:border-black">
               <div class="flex items-center gap-2">
@@ -627,7 +718,7 @@
             </div>
           </section>
 
-          <!-- BAGIAN 3 -->
+          <!-- BAGIAN 3: HASIL KUNJUNGAN -->
           <section class="space-y-4">
             <div class="flex items-center gap-2 pb-2 border-b-2 border-bkk-navy/15 print:border-black print-break-inside-avoid">
               <span class="w-6 h-6 rounded-lg bg-bkk-navy text-amber-300 text-xs font-bold flex items-center justify-center print:bg-black print:text-white">3</span>
@@ -729,7 +820,7 @@
             </div>
           </section>
 
-          <!-- BAGIAN 4 -->
+          <!-- BAGIAN 4: MONITORING MARKETING & BUKTI LAPANGAN -->
           <section class="space-y-4 print-break-inside-avoid">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2 border-b-2 border-bkk-emerald/30 print:border-black">
               <div class="flex items-center gap-2">
@@ -839,7 +930,7 @@
             </div>
           </section>
 
-          <!-- BAGIAN 5 -->
+          <!-- BAGIAN 5: PENGESAHAN & TANDA TANGAN -->
           <section class="space-y-3 pt-2 print-break-inside-avoid">
             <div class="flex items-center gap-2 pb-1.5 border-b border-slate-200 print:border-black">
               <span class="w-6 h-6 rounded-lg bg-bkk-navy text-amber-300 text-xs font-bold flex items-center justify-center print:bg-black print:text-white">5</span>
@@ -900,7 +991,7 @@
       <!-- Bar Aksi Form (Bawah) -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-xs flex flex-wrap items-center justify-between gap-3 no-print">
         <p class="text-xs text-slate-500">
-          Data tersimpan otomatis di <code class="font-mono text-slate-700">localStorage</code> (mendukung migrasi otomatis dari versi sebelumnya).
+          Data tersimpan otomatis di penyimpanan lokal browser (<code class="font-mono text-slate-700">localStorage</code>) dan dapat diekspor ke CSV / JSON.
         </p>
         <div class="flex flex-wrap items-center gap-2.5">
           <button id="saveAndNewBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-bkk-emerald hover:bg-teal-800 text-white shadow-xs transition cursor-pointer">
@@ -922,14 +1013,20 @@
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
             <h2 class="text-lg font-bold text-bkk-navy">Riwayat &amp; Rekap Kunjungan Nasabah / Marketing</h2>
-            <p class="text-xs text-slate-500">Cari, filter tanggal/prospek, impor/ekspor backup, atau kirim ke webhook Apps Script.</p>
+            <p class="text-xs text-slate-500">Cari, filter tanggal/prospek, impor Excel/JSON, ekspor CSV/JSON, atau kirim ke webhook Google Apps Script.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button id="importExcelHistoryBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
+              Import Excel
+            </button>
+            <button id="downloadTemplateHistoryBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-bkk-emerald border border-teal-200 transition cursor-pointer">
+              Template Excel
+            </button>
             <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition cursor-pointer">
               Impor JSON
               <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
             </label>
-            <button id="exportCsvBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
+            <button id="exportCsvBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition cursor-pointer">
               Ekspor CSV
             </button>
             <button id="exportJsonBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-bkk-navy hover:bg-bkk-navyDark text-white transition cursor-pointer">
@@ -1048,10 +1145,36 @@
         agunan_alih_fungsi: ['Beralih Fungsi', 'Tidak'],
       };
 
+      const EXCEL_TEMPLATE_HEADERS = [
+        'Nama Nasabah',
+        'No. Rekening',
+        'No. Telp/HP',
+        'Alamat KTP',
+        'Alamat Usaha',
+        'Produk',
+        'Tgl Realisasi',
+        'Plafond',
+        'Jangka Waktu',
+        'Angsuran/Bulan',
+        'Baki Debet',
+        'Tunggakan Pokok',
+        'Tunggakan Bunga',
+        'Lokasi Visit',
+        'Petugas Visit',
+        'Tipe Kunjungan',
+        'Kategori Target',
+        'Status Prospek',
+        'Produk Ditawarkan',
+        'Potensi Nominal',
+        'Tanggal Follow-Up',
+        'Rencana Tindak Lanjut',
+      ];
+
       let visits = [];
       let editingId = null;
       let currentPhotoDataUrl = '';
       let activeDetailVisitId = null;
+      let pendingExcelRows = [];
 
       const els = {
         form: document.getElementById('visitForm'),
@@ -1066,6 +1189,24 @@
         saveAndNewBtn: document.getElementById('saveAndNewBtn'),
         resetFormBtn: document.getElementById('resetFormBtn'),
         fillSampleBtn: document.getElementById('fillSampleBtn'),
+        importExcelFormBtn: document.getElementById('importExcelFormBtn'),
+        importExcelHistoryBtn: document.getElementById('importExcelHistoryBtn'),
+        downloadTemplateExcelBtn: document.getElementById('downloadTemplateExcelBtn'),
+        downloadTemplateHistoryBtn: document.getElementById('downloadTemplateHistoryBtn'),
+        importExcelInput: document.getElementById('importExcelInput'),
+        excelPreviewModal: document.getElementById('excelPreviewModal'),
+        closeExcelModalBtn: document.getElementById('closeExcelModalBtn'),
+        cancelExcelImportBtn: document.getElementById('cancelExcelImportBtn'),
+        applyExcelImportBtn: document.getElementById('applyExcelImportBtn'),
+        excelModalTitle: document.getElementById('excelModalTitle'),
+        excelModalSubtitle: document.getElementById('excelModalSubtitle'),
+        excelSummaryTotal: document.getElementById('excelSummaryTotal'),
+        excelSummaryNew: document.getElementById('excelSummaryNew'),
+        excelSummaryUpdate: document.getElementById('excelSummaryUpdate'),
+        excelApplyModeSelect: document.getElementById('excelApplyModeSelect'),
+        excelPreviewTableBody: document.getElementById('excelPreviewTableBody'),
+        quickLookupSearchInput: document.getElementById('quickLookupSearchInput'),
+        quickLookupNasabahSelect: document.getElementById('quickLookupNasabahSelect'),
         copyWaBtn: document.getElementById('copyWaBtn'),
         sendWaBtn: document.getElementById('sendWaBtn'),
         formModeBadge: document.getElementById('formModeBadge'),
@@ -1114,6 +1255,7 @@
         toastContainer: document.getElementById('toastContainer'),
       };
 
+      /* Menampilkan toast notifikasi non-intrusif */
       function showToast(message, type = 'success') {
         const colors = {
           success: 'bg-emerald-700 text-white border-emerald-500',
@@ -1133,6 +1275,7 @@
         }, 3200);
       }
 
+      /* Dialog konfirmasi kustom tanpa alert()/confirm() bawaan browser */
       function openConfirm(title, message, onConfirm) {
         els.confirmTitle.textContent = title;
         els.confirmMessage.textContent = message;
@@ -1183,6 +1326,7 @@
         return 'Rp ' + formatRupiah(num);
       }
 
+      /* Kalkulasi otomatis Total Tunggakan & rasio Baki Debet / Plafond */
       function updateCalculatedLoanMetrics() {
         const pokok = parseDigits(document.getElementById('tunggakanPokok').value);
         const bunga = parseDigits(document.getElementById('tunggakanBunga').value);
@@ -1235,6 +1379,7 @@
         return `LKN-BKK/${year}/${seq}`;
       }
 
+      /* Logika tombol 'coret salah satu' pada tabel Kondisi Agunan */
       function initStrikeButtons() {
         document.querySelectorAll('.strike-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -1288,6 +1433,7 @@
         return state;
       }
 
+      /* Penyimpanan lokal & migrasi otomatis */
       function loadVisitsFromStorage() {
         try {
           let raw = localStorage.getItem(STORAGE_KEY_V2);
@@ -1337,278 +1483,468 @@
         const followUpCount = visits.filter((v) => v.statusProspek === 'Follow Up').length;
         const closingCount = visits.filter((v) => v.statusProspek === 'Closing/Realisasi').length;
         els.kpiFollowUpClosing.textContent = `${followUpCount} / ${closingCount}`;
+
+        refreshQuickLookupNasabah();
       }
 
-      function collectFormData() {
-        const penyebabChecked = Array.from(document.querySelectorAll('.penyebab-check:checked')).map(
-          (cb) => cb.value
+      /* Memperbarui daftar dropdown pencarian cepat nasabah tersimpan / terimport */
+      function refreshQuickLookupNasabah() {
+        if (!els.quickLookupNasabahSelect) return;
+        const kw = (els.quickLookupSearchInput ? els.quickLookupSearchInput.value : '').trim().toLowerCase();
+        const prevVal = els.quickLookupNasabahSelect.value;
+
+        const matches = visits.filter((v) => {
+          if (!v.namaNasabah) return false;
+          if (!kw) return true;
+          return [v.namaNasabah, v.noRekening, v.produk, v.noTelpHp, v.alamatUsaha]
+            .join(' ')
+            .toLowerCase()
+            .includes(kw);
+        });
+
+        els.quickLookupNasabahSelect.innerHTML = `<option value="">-- Pilih Nasabah (${matches.length}) --</option>`;
+        matches.forEach((v) => {
+          const opt = document.createElement('option');
+          opt.value = v.id;
+          const rekPart = v.noRekening ? ` [${v.noRekening}]` : '';
+          const prodPart = v.produk ? ` - ${v.produk}` : '';
+          opt.textContent = `${v.namaNasabah}${rekPart}${prodPart}`;
+          els.quickLookupNasabahSelect.appendChild(opt);
+        });
+
+        if (prevVal && matches.some((m) => m.id === prevVal)) {
+          els.quickLookupNasabahSelect.value = prevVal;
+        }
+      }
+
+      /* Normalisasi key kolom Excel dari berbagai variasi penulisan */
+      function normalizeHeaderKey(key) {
+        return String(key || '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, '');
+      }
+
+      function pickExcelField(rowMap, aliases) {
+        for (const alias of aliases) {
+          const normAlias = normalizeHeaderKey(alias);
+          if (Object.prototype.hasOwnProperty.call(rowMap, normAlias)) {
+            const val = rowMap[normAlias];
+            if (val !== undefined && val !== null && String(val).trim() !== '') {
+              return String(val).trim();
+            }
+          }
+        }
+        return '';
+      }
+
+      /* Mendukung format tanggal Excel serial number maupun string YYYY-MM-DD / DD/MM/YYYY */
+      function normalizeExcelDate(rawVal) {
+        if (rawVal === undefined || rawVal === null || rawVal === '') return '';
+        if (typeof rawVal === 'number' && window.XLSX && window.XLSX.SSF) {
+          const dt = window.XLSX.SSF.parse_date_code(rawVal);
+          if (dt && dt.y && dt.m && dt.d) {
+            return `${String(dt.y).padStart(4, '0')}-${String(dt.m).padStart(2, '0')}-${String(dt.d).padStart(2, '0')}`;
+          }
+        }
+        const s = String(rawVal).trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        const dmy = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+        if (dmy) {
+          return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+        }
+        return '';
+      }
+
+      /* Mencari record eksisting berdasarkan No. Rekening atau Nama Nasabah */
+      function findMatchingExistingVisit(namaNasabah, noRekening) {
+        const normRek = String(noRekening || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+        const normNama = String(namaNasabah || '').trim().toLowerCase();
+
+        if (normRek) {
+          const byRek = visits.find(
+            (v) => String(v.noRekening || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase() === normRek
+          );
+          if (byRek) return byRek;
+        }
+        if (normNama) {
+          return visits.find((v) => String(v.namaNasabah || '').trim().toLowerCase() === normNama) || null;
+        }
+        return null;
+      }
+
+      /* Mengonversi baris mentah Excel menjadi objek terstruktur & mencocokkan status Baru / Update */
+      function mapExcelRowToRecord(rawRow, idx) {
+        const rowMap = {};
+        Object.keys(rawRow || {}).forEach((k) => {
+          rowMap[normalizeHeaderKey(k)] = rawRow[k];
+        });
+
+        const namaNasabah = pickExcelField(rowMap, [
+          'namanasabah', 'namadebitur', 'nama', 'debitur', 'customername', 'nasabah'
+        ]);
+        const noRekening = pickExcelField(rowMap, [
+          'norekening', 'norek', 'noakun', 'rekening', 'accountno', 'nokontrak'
+        ]);
+        const noTelpHp = pickExcelField(rowMap, [
+          'notelphp', 'notelp', 'nohp', 'hp', 'telepon', 'whatsapp', 'wa', 'phone'
+        ]);
+        const alamatKtp = pickExcelField(rowMap, [
+          'alamatktp', 'alamatdomisili', 'alamat', 'alamatrumah'
+        ]);
+        const alamatUsaha = pickExcelField(rowMap, [
+          'alamatusaha', 'lokasiusaha', 'tempatusaha', 'alamatbisnis', 'toko'
+        ]);
+        const produk = pickExcelField(rowMap, [
+          'produk', 'jeniskredit', 'namaproduk', 'fasilitas', 'skema'
+        ]);
+        const tglRealisasi = normalizeExcelDate(
+          rowMap.tglrealisasi || rowMap.tanggalrealisasi || rowMap.realisasi || ''
         );
+        const plafond = parseDigits(
+          pickExcelField(rowMap, ['plafond', 'plafon', 'nilaikredit', 'limitkredit'])
+        );
+        const jangkaWaktu = pickExcelField(rowMap, [
+          'jangkawaktu', 'jw', 'tenor', 'jangkawaktu', 'bulan'
+        ]);
+        const angsuranBulan = parseDigits(
+          pickExcelField(rowMap, ['angsuranbulan', 'angsuran', 'angsuranperbulan', 'kewajiban'])
+        );
+        const bakiDebet = parseDigits(
+          pickExcelField(rowMap, ['bakidebet', 'baki', 'sisapokok', 'outstanding', 'os'])
+        );
+        const tunggakanPokok = parseDigits(
+          pickExcelField(rowMap, ['tunggakanpokok', 'tungpokok', 'arpokok', 'tunggakanp'])
+        );
+        const tunggakanBunga = parseDigits(
+          pickExcelField(rowMap, ['tunggakanbunga', 'tungbunga', 'arbunga', 'tunggakanb'])
+        );
+        const tanggalVisit =
+          normalizeExcelDate(rowMap.tanggalvisit || rowMap.tglvisit || rowMap.tanggal || '') ||
+          getTodayDateString();
+        const waktuVisit =
+          pickExcelField(rowMap, ['waktuvisit', 'waktu', 'jam']) || getCurrentTimeString();
+        const lokasiVisit = pickExcelField(rowMap, [
+          'lokasivisit', 'lokasi', 'alamatvisit', 'tempatkunjungan'
+        ]);
+        const petugasVisit = pickExcelField(rowMap, [
+          'petugasvisit', 'petugas', 'ao', 'accountofficer', 'marketing', 'namaao'
+        ]);
+        const tipeKunjungan =
+          pickExcelField(rowMap, ['tipekunjungan', 'jeniskunjungan', 'tipe']) ||
+          'Gabungan (Penagihan & Marketing)';
+        const kategoriTarget =
+          pickExcelField(rowMap, ['kategoritarget', 'kategori', 'segmen']) ||
+          'Pelaku UMKM / Pedagang Pasar';
+        const statusProspek =
+          pickExcelField(rowMap, ['statusprospek', 'status', 'statusfollowup']) || 'Follow Up';
+        const produkPenawaran = pickExcelField(rowMap, [
+          'produkdikawarkan', 'produkwaran', 'produkditawarkan', 'produkpensiun', 'produktawaran', 'produkprospek'
+        ]);
+        const potensiNominal = parseDigits(
+          pickExcelField(rowMap, ['potensinominal', 'potensi', 'nominalpenawaran', 'targetnominal'])
+        );
+        const tanggalFollowUp = normalizeExcelDate(
+          rowMap.tanggalfollowup || rowMap.tglfollowup || rowMap.followup || ''
+        );
+        const rencanaTindakLanjut = pickExcelField(rowMap, [
+          'rencanatindaklanjut', 'tindaklanjut', 'rtl', 'catatanmarketing', 'catatan'
+        ]);
+
+        const matchedExisting = findMatchingExistingVisit(namaNasabah, noRekening);
+        const isUpdate = Boolean(matchedExisting);
 
         return {
-          id: editingId || `visit_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-          docNumber: els.docNumberDisplay.textContent || generateDocNumber(visits.length + 1),
-          updatedAt: new Date().toISOString(),
-          tanggalVisit: document.getElementById('tanggalVisit').value.trim(),
-          waktuVisit: document.getElementById('waktuVisit').value.trim(),
-          lokasiVisit: document.getElementById('lokasiVisit').value.trim(),
-          petugasVisit: document.getElementById('petugasVisit').value.trim(),
-          namaNasabah: document.getElementById('namaNasabah').value.trim(),
-          noRekening: document.getElementById('noRekening').value.trim(),
-          noTelpHp: document.getElementById('noTelpHp').value.trim(),
-          alamatKtp: document.getElementById('alamatKtp').value.trim(),
-          alamatUsaha: document.getElementById('alamatUsaha').value.trim(),
-          produk: document.getElementById('produk').value.trim(),
-          tglRealisasi: document.getElementById('tglRealisasi').value.trim(),
-          plafond: parseDigits(document.getElementById('plafond').value),
-          jangkaWaktu: document.getElementById('jangkaWaktu').value.trim(),
-          angsuranBulan: parseDigits(document.getElementById('angsuranBulan').value),
-          bakiDebet: parseDigits(document.getElementById('bakiDebet').value),
-          tunggakanPokok: parseDigits(document.getElementById('tunggakanPokok').value),
-          tunggakanBunga: parseDigits(document.getElementById('tunggakanBunga').value),
-          agunanStrike: getAllStrikeState(),
-          debiturSehat: document.getElementById('debiturSehat').checked,
-          debiturSakit: document.getElementById('debiturSakit').checked,
-          tujuanSesuai: document.getElementById('tujuanSesuai').checked,
-          tujuanTidakSesuai: document.getElementById('tujuanTidakSesuai').checked,
-          hasilKondisiNasabah: document.getElementById('hasilKondisiNasabah').value.trim(),
-          hasilPenyebabPenurunan: document.getElementById('hasilPenyebabPenurunan').value.trim(),
-          penyebabCheck: penyebabChecked,
-          hasilPermasalahanSolusi: document.getElementById('hasilPermasalahanSolusi').value.trim(),
-          hasilKomitmenNasabah: document.getElementById('hasilKomitmenNasabah').value.trim(),
-          hasilLainLain: document.getElementById('hasilLainLain').value.trim(),
-          tipeKunjungan: document.getElementById('tipeKunjungan').value,
-          kategoriTarget: document.getElementById('kategoriTarget').value,
-          statusProspek: document.getElementById('statusProspek').value,
-          produkPenawaran: document.getElementById('produkPenawaran').value,
-          potensiNominal: parseDigits(document.getElementById('potensiNominal').value),
-          tanggalFollowUp: document.getElementById('tanggalFollowUp').value.trim(),
-          rencanaTindakLanjut: document.getElementById('rencanaTindakLanjut').value.trim(),
-          koordinatGps: document.getElementById('koordinatGps').value.trim(),
-          catatanFoto: document.getElementById('catatanFoto').value.trim(),
-          fotoDataUrl: currentPhotoDataUrl || '',
-          ttdPemeriksa: document.getElementById('ttdPemeriksa').value.trim(),
-          jabatanPemeriksa: document.getElementById('jabatanPemeriksa').value.trim(),
-          ttdPetugasVisit: document.getElementById('ttdPetugasVisit').value.trim(),
-          jabatanPetugasVisit: document.getElementById('jabatanPetugasVisit').value.trim(),
-          ttdDebitur: document.getElementById('ttdDebitur').value.trim(),
-          jabatanDebitur: document.getElementById('jabatanDebitur').value.trim(),
-        };
-      }
-
-      function validateFormData(data) {
-        if (!data.tanggalVisit) {
-          showToast('Harap isi Tanggal Visit terlebih dahulu.', 'warning');
-          document.getElementById('tanggalVisit').focus();
-          return false;
-        }
-        if (!data.namaNasabah) {
-          showToast('Harap isi Nama Nasabah terlebih dahulu.', 'warning');
-          document.getElementById('namaNasabah').focus();
-          return false;
-        }
-        if (!data.petugasVisit) {
-          showToast('Harap isi nama Petugas Visit terlebih dahulu.', 'warning');
-          document.getElementById('petugasVisit').focus();
-          return false;
-        }
-        return true;
-      }
-
-      function populateForm(data) {
-        editingId = data.id || null;
-        els.docNumberDisplay.textContent = data.docNumber || generateDocNumber(visits.length + 1);
-        els.docStatusDisplay.textContent = editingId ? 'Mode Edit Tersimpan' : 'Draft / Siap Simpan';
-        els.formModeBadge.innerHTML = editingId
-          ? `<span class="w-2 h-2 rounded-full bg-amber-600"></span> Mengedit: ${escapeHtml(data.namaNasabah || 'Kunjungan')}`
-          : `<span class="w-2 h-2 rounded-full bg-bkk-blue"></span> Input Kunjungan Baru`;
-
-        document.getElementById('tanggalVisit').value = data.tanggalVisit || getTodayDateString();
-        document.getElementById('waktuVisit').value = data.waktuVisit || getCurrentTimeString();
-        document.getElementById('lokasiVisit').value = data.lokasiVisit || '';
-        document.getElementById('petugasVisit').value = data.petugasVisit || '';
-
-        document.getElementById('namaNasabah').value = data.namaNasabah || '';
-        document.getElementById('noRekening').value = data.noRekening || '';
-        document.getElementById('noTelpHp').value = data.noTelpHp || '';
-        document.getElementById('alamatKtp').value = data.alamatKtp || '';
-        document.getElementById('alamatUsaha').value = data.alamatUsaha || '';
-
-        document.getElementById('produk').value = data.produk || '';
-        document.getElementById('tglRealisasi').value = data.tglRealisasi || '';
-        document.getElementById('plafond').value = data.plafond ? formatRupiah(data.plafond) : '';
-        document.getElementById('jangkaWaktu').value = data.jangkaWaktu || '';
-        document.getElementById('angsuranBulan').value = data.angsuranBulan ? formatRupiah(data.angsuranBulan) : '';
-        document.getElementById('bakiDebet').value = data.bakiDebet ? formatRupiah(data.bakiDebet) : '';
-        document.getElementById('tunggakanPokok').value = data.tunggakanPokok ? formatRupiah(data.tunggakanPokok) : '';
-        document.getElementById('tunggakanBunga').value = data.tunggakanBunga ? formatRupiah(data.tunggakanBunga) : '';
-        updateCalculatedLoanMetrics();
-
-        Object.keys(STRIKE_GROUPS).forEach((group) => {
-          const struck = data.agunanStrike && data.agunanStrike[group] ? data.agunanStrike[group].struck : '';
-          applyStrikeGroup(group, struck);
-        });
-
-        document.getElementById('debiturSehat').checked = Boolean(data.debiturSehat);
-        document.getElementById('debiturSakit').checked = Boolean(data.debiturSakit);
-        document.getElementById('tujuanSesuai').checked = Boolean(data.tujuanSesuai);
-        document.getElementById('tujuanTidakSesuai').checked = Boolean(data.tujuanTidakSesuai);
-
-        document.getElementById('hasilKondisiNasabah').value = data.hasilKondisiNasabah || '';
-        document.getElementById('hasilPenyebabPenurunan').value = data.hasilPenyebabPenurunan || '';
-
-        const checkedList = Array.isArray(data.penyebabCheck) ? data.penyebabCheck : [];
-        document.querySelectorAll('.penyebab-check').forEach((cb) => {
-          cb.checked = checkedList.includes(cb.value);
-        });
-
-        document.getElementById('hasilPermasalahanSolusi').value = data.hasilPermasalahanSolusi || '';
-        document.getElementById('hasilKomitmenNasabah').value = data.hasilKomitmenNasabah || '';
-        document.getElementById('hasilLainLain').value = data.hasilLainLain || '';
-
-        document.getElementById('tipeKunjungan').value = data.tipeKunjungan || 'Penagihan/Remedial';
-        document.getElementById('kategoriTarget').value = data.kategoriTarget || 'Debitur Eksisting';
-        document.getElementById('statusProspek').value = data.statusProspek || 'Follow Up';
-        document.getElementById('produkPenawaran').value = data.produkPenawaran || '';
-        document.getElementById('potensiNominal').value = data.potensiNominal ? formatRupiah(data.potensiNominal) : '';
-        document.getElementById('tanggalFollowUp').value = data.tanggalFollowUp || '';
-        document.getElementById('rencanaTindakLanjut').value = data.rencanaTindakLanjut || '';
-        document.getElementById('koordinatGps').value = data.koordinatGps || '';
-        document.getElementById('catatanFoto').value = data.catatanFoto || '';
-
-        setPhotoPreview(data.fotoDataUrl || '');
-
-        document.getElementById('ttdPemeriksa').value = data.ttdPemeriksa || '';
-        document.getElementById('jabatanPemeriksa').value = data.jabatanPemeriksa || '';
-        document.getElementById('ttdPetugasVisit').value = data.ttdPetugasVisit || data.petugasVisit || '';
-        document.getElementById('jabatanPetugasVisit').value = data.jabatanPetugasVisit || '';
-        document.getElementById('ttdDebitur').value = data.ttdDebitur || data.namaNasabah || '';
-        document.getElementById('jabatanDebitur').value = data.jabatanDebitur || '';
-      }
-
-      function resetFormToDefault() {
-        editingId = null;
-        els.form.reset();
-        els.docNumberDisplay.textContent = generateDocNumber(visits.length + 1);
-        els.docStatusDisplay.textContent = 'Draft / Siap Simpan';
-        els.formModeBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-bkk-blue"></span> Input Kunjungan Baru`;
-        document.getElementById('tanggalVisit').value = getTodayDateString();
-        document.getElementById('waktuVisit').value = getCurrentTimeString();
-        Object.keys(STRIKE_GROUPS).forEach((group) => applyStrikeGroup(group, ''));
-        setPhotoPreview('');
-        els.fotoInput.value = '';
-        els.gpsStatusText.textContent = 'Dapat diisi manual atau diambil otomatis lewat GPS perangkat.';
-        updateCalculatedLoanMetrics();
-      }
-
-      function fillSampleData() {
-        const sample = {
-          id: null,
-          docNumber: generateDocNumber(visits.length + 1),
-          tanggalVisit: getTodayDateString(),
-          waktuVisit: '10:30',
-          lokasiVisit: 'Pasar Peterongan Blok B No. 18, Semarang Selatan',
-          petugasVisit: 'Rizky Pratama, S.E.',
-          namaNasabah: 'Siti Aminah',
-          noRekening: '004-018293-10',
-          noTelpHp: '081325678910',
-          alamatKtp: 'Jl. Sompok Raya No. 22, Semarang',
-          alamatUsaha: 'Pasar Peterongan Blok B No. 18, Semarang',
-          produk: 'BKK Mikro',
-          tglRealisasi: '2025-04-15',
-          plafond: 50000000,
-          jangkaWaktu: '24 Bulan',
-          angsuranBulan: 2450000,
-          bakiDebet: 31850000,
-          tunggakanPokok: 2450000,
-          tunggakanBunga: 320000,
-          agunanStrike: {
-            agunan_dihuni: { struck: 'Tidak Dihuni', selected: 'Dihuni' },
-            agunan_terawat: { struck: 'Tidak Terawat', selected: 'Terawat' },
-            agunan_dikuasai: { struck: 'pihak ketiga', selected: 'Fisik Agunan dikuasai sendiri' },
-            agunan_milik: { struck: 'pihak ketiga', selected: 'Agunan milik sendiri' },
-            agunan_alih_fungsi: { struck: 'Beralih Fungsi', selected: 'Tidak' },
+          tempIndex: idx,
+          isUpdate,
+          matchedId: matchedExisting ? matchedExisting.id : null,
+          matchedDocNumber: matchedExisting ? matchedExisting.docNumber : null,
+          record: {
+            ...(matchedExisting || {}),
+            id: matchedExisting ? matchedExisting.id : `visit_xl_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+            docNumber: matchedExisting ? matchedExisting.docNumber : generateDocNumber(visits.length + idx + 1),
+            updatedAt: new Date().toISOString(),
+            tanggalVisit,
+            waktuVisit,
+            lokasiVisit: lokasiVisit || (matchedExisting ? matchedExisting.lokasiVisit : '') || alamatUsaha || alamatKtp,
+            petugasVisit: petugasVisit || (matchedExisting ? matchedExisting.petugasVisit : ''),
+            namaNasabah,
+            noRekening,
+            noTelpHp,
+            alamatKtp,
+            alamatUsaha,
+            produk,
+            tglRealisasi,
+            plafond,
+            jangkaWaktu,
+            angsuranBulan,
+            bakiDebet,
+            tunggakanPokok,
+            tunggakanBunga,
+            agunanStrike: matchedExisting && matchedExisting.agunanStrike ? matchedExisting.agunanStrike : getAllStrikeState(),
+            debiturSehat: matchedExisting ? Boolean(matchedExisting.debiturSehat) : false,
+            debiturSakit: matchedExisting ? Boolean(matchedExisting.debiturSakit) : false,
+            tujuanSesuai: matchedExisting ? Boolean(matchedExisting.tujuanSesuai) : false,
+            tujuanTidakSesuai: matchedExisting ? Boolean(matchedExisting.tujuanTidakSesuai) : false,
+            hasilKondisiNasabah: matchedExisting ? matchedExisting.hasilKondisiNasabah || '' : '',
+            hasilPenyebabPenurunan: matchedExisting ? matchedExisting.hasilPenyebabPenurunan || '' : '',
+            penyebabCheck: matchedExisting && Array.isArray(matchedExisting.penyebabCheck) ? matchedExisting.penyebabCheck : [],
+            hasilPermasalahanSolusi: matchedExisting ? matchedExisting.hasilPermasalahanSolusi || '' : '',
+            hasilKomitmenNasabah: matchedExisting ? matchedExisting.hasilKomitmenNasabah || '' : '',
+            hasilLainLain: matchedExisting ? matchedExisting.hasilLainLain || '' : '',
+            tipeKunjungan,
+            kategoriTarget,
+            statusProspek,
+            produkPenawaran,
+            potensiNominal,
+            tanggalFollowUp,
+            rencanaTindakLanjut,
+            koordinatGps: matchedExisting ? matchedExisting.koordinatGps || '' : '',
+            catatanFoto: matchedExisting ? matchedExisting.catatanFoto || '' : '',
+            fotoDataUrl: matchedExisting ? matchedExisting.fotoDataUrl || '' : '',
+            ttdPemeriksa: matchedExisting ? matchedExisting.ttdPemeriksa || '' : '',
+            jabatanPemeriksa: matchedExisting ? matchedExisting.jabatanPemeriksa || '' : '',
+            ttdPetugasVisit: petugasVisit || (matchedExisting ? matchedExisting.ttdPetugasVisit : ''),
+            jabatanPetugasVisit: matchedExisting ? matchedExisting.jabatanPetugasVisit || '' : '',
+            ttdDebitur: namaNasabah || (matchedExisting ? matchedExisting.ttdDebitur : ''),
+            jabatanDebitur: matchedExisting ? matchedExisting.jabatanDebitur || '' : '',
           },
-          debiturSehat: true,
-          debiturSakit: false,
-          tujuanSesuai: true,
-          tujuanTidakSesuai: false,
-          hasilKondisiNasabah: 'Nasabah berada di kios saat dikunjungi, kondisi kesehatan baik dan aktif mengelola usaha harian.',
-          hasilPenyebabPenurunan: 'Penjualan sempat melambat selama dua minggu karena renovasi jalur akses pasar, sehingga pembayaran angsuran bulan berjalan mundur.',
-          penyebabCheck: ['Usaha masih ada', 'Usaha menurun'],
-          hasilPermasalahanSolusi: 'Tunggakan 1 kali angsuran akibat perputaran kas sementara. Solusi: penagihan bertahap minggu ini serta penawaran top-up/tabungan rutin harian.',
-          hasilKomitmenNasabah: 'Nasabah berkomitmen membayar tunggakan pokok dan bunga sebesar Rp 2.770.000 paling lambat hari Jumat minggu ini.',
-          hasilLainLain: 'Kios bersih, stok barang sembako cukup memadai untuk penjualan akhir pekan.',
-          tipeKunjungan: 'Gabungan (Penagihan & Marketing)',
-          kategoriTarget: 'Pelaku UMKM / Pedagang Pasar',
-          statusProspek: 'Follow Up',
-          produkPenawaran: 'Tabungan Tawa',
-          potensiNominal: 15000000,
-          tanggalFollowUp: getTodayDateString(),
-          rencanaTindakLanjut: 'Mengambil setoran komitmen angsuran hari Jumat sekaligus membuka Tabungan Tawa untuk setoran harian pedagang.',
-          koordinatGps: '-6.994210, 110.431850',
-          catatanFoto: 'Foto nasabah di depan kios sembako Pasar Peterongan',
-          fotoDataUrl: '',
-          ttdPemeriksa: 'Hendra Wijaya',
-          jabatanPemeriksa: 'Kepala Seksi Pemasaran & Kredit',
-          ttdPetugasVisit: 'Rizky Pratama, S.E.',
-          jabatanPetugasVisit: 'Account Officer / Marketing',
-          ttdDebitur: 'Siti Aminah',
-          jabatanDebitur: 'Pemilik Usaha / Debitur',
         };
-        populateForm(sample);
-        showToast('Contoh data kunjungan & marketing berhasil diisikan.', 'info');
       }
 
-      function handleSaveVisit(resetAfter = false) {
-        const data = collectFormData();
-        if (!validateFormData(data)) return;
-
-        if (!data.ttdPetugasVisit) data.ttdPetugasVisit = data.petugasVisit;
-        if (!data.ttdDebitur) data.ttdDebitur = data.namaNasabah;
-
-        const existingIndex = visits.findIndex((v) => v.id === data.id);
-        if (existingIndex >= 0) {
-          visits[existingIndex] = data;
-          showToast(`Data kunjungan "${data.namaNasabah}" berhasil diperbarui.`, 'success');
-        } else {
-          visits.unshift(data);
-          showToast(`Lembar kunjungan "${data.namaNasabah}" berhasil disimpan.`, 'success');
+      /* Mengunduh file template Excel (.xlsx) berisi kolom standar & contoh baris */
+      function downloadExcelTemplate() {
+        if (!window.XLSX) {
+          showToast('Library SheetJS (XLSX) belum termuat. Periksa koneksi internet.', 'error');
+          return;
         }
+        try {
+          const sampleRows = [
+            {
+              'Nama Nasabah': 'Budi Santoso',
+              'No. Rekening': '001-098765-12',
+              'No. Telp/HP': '081228001122',
+              'Alamat KTP': 'Jl. Kartini No. 14, Semarang',
+              'Alamat Usaha': 'Jl. Kartini No. 14, Semarang',
+              'Produk': 'BKK Migunani',
+              'Tgl Realisasi': '2025-03-10',
+              'Plafond': 75000000,
+              'Jangka Waktu': '36 Bulan',
+              'Angsuran/Bulan': 2650000,
+              'Baki Debet': 54200000,
+              'Tunggakan Pokok': 0,
+              'Tunggakan Bunga': 0,
+              'Lokasi Visit': 'Jl. Kartini No. 14, Semarang',
+              'Petugas Visit': 'Dewi Lestari, S.E.',
+              'Tipe Kunjungan': 'Akuisisi/Promosi/Cross-Selling Marketing',
+              'Kategori Target': 'Debitur Eksisting',
+              'Status Prospek': 'Minat Tinggi',
+              'Produk Ditawarkan': 'Tabungan BKK Priority',
+              'Potensi Nominal': 25000000,
+              'Tanggal Follow-Up': getTodayDateString(),
+              'Rencana Tindak Lanjut': 'Konfirmasi pembukaan rekening tabungan dan penawaran top-up kredit.',
+            },
+          ];
+
+          const ws = window.XLSX.utils.json_to_sheet(sampleRows, { header: EXCEL_TEMPLATE_HEADERS });
+          ws['!cols'] = EXCEL_TEMPLATE_HEADERS.map((h) => ({ wch: Math.max(h.length + 4, 18) }));
+          const wb = window.XLSX.utils.book_new();
+          window.XLSX.utils.book_append_sheet(wb, ws, 'Data_Nasabah_BKK');
+          window.XLSX.writeFile(wb, `template-data-nasabah-bkk-${getTodayDateString()}.xlsx`);
+          showToast('Template Excel (.xlsx) berhasil diunduh.', 'success');
+        } catch (err) {
+          console.error('Gagal membuat template Excel:', err);
+          showToast('Terjadi kesalahan saat membuat template Excel.', 'error');
+        }
+      }
+
+      /* Membaca file .xlsx, .xls, atau .csv menggunakan SheetJS dan membuka modal pratinjau */
+      function handleExcelFileSelect(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        if (!window.XLSX) {
+          showToast('Library SheetJS (XLSX) belum tersedia. Silakan muat ulang halaman.', 'error');
+          e.target.value = '';
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const data = new Uint8Array(ev.target.result);
+            const workbook = window.XLSX.read(data, { type: 'array', cellDates: false });
+            const firstSheetName = workbook.SheetNames[0];
+            if (!firstSheetName) {
+              showToast('Sheet di dalam file Excel tidak ditemukan.', 'warning');
+              return;
+            }
+            const sheet = workbook.Sheets[firstSheetName];
+            const rawRows = window.XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+            const mapped = rawRows
+              .map((r, idx) => mapExcelRowToRecord(r, idx))
+              .filter((item) => item.record.namaNasabah || item.record.noRekening);
+
+            if (!mapped.length) {
+              showToast('Tidak ditemukan baris data nasabah yang valid pada file tersebut.', 'warning');
+              return;
+            }
+
+            pendingExcelRows = mapped;
+            openExcelPreviewModal(file.name, mapped);
+          } catch (err) {
+            console.error('Gagal memproses file Excel:', err);
+            showToast('Gagal membaca file Excel/CSV. Pastikan format file valid.', 'error');
+          } finally {
+            e.target.value = '';
+          }
+        };
+        reader.onerror = () => {
+          showToast('Gagal membaca file dari perangkat.', 'error');
+          e.target.value = '';
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      function openExcelPreviewModal(fileName, rows) {
+        const newCount = rows.filter((r) => !r.isUpdate).length;
+        const updateCount = rows.filter((r) => r.isUpdate).length;
+
+        els.excelModalTitle.textContent = `Pratinjau Import Excel — ${fileName}`;
+        els.excelModalSubtitle.textContent = `Sheet aktif: ${rows.length} baris nasabah siap diproses.`;
+        els.excelSummaryTotal.textContent = `${rows.length} Baris Terbaca`;
+        els.excelSummaryNew.textContent = `${newCount} Nasabah Baru`;
+        els.excelSummaryUpdate.textContent = `${updateCount} Update Eksisting`;
+
+        els.excelPreviewTableBody.innerHTML = '';
+        rows.forEach((item, idx) => {
+          const r = item.record;
+          const totalTunggakan = (Number(r.tunggakanPokok) || 0) + (Number(r.tunggakanBunga) || 0);
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50 transition';
+          tr.innerHTML = `
+            <td class="px-3 py-2.5 align-top whitespace-nowrap">
+              <button type="button" data-excel-load-idx="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-bkk-navy hover:bg-bkk-navyDark text-white transition cursor-pointer">
+                Muat ke Form
+              </button>
+            </td>
+            <td class="px-3 py-2.5 align-top whitespace-nowrap">
+              ${
+                item.isUpdate
+                  ? `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200">Update Eksisting</span>`
+                  : `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Nasabah Baru</span>`
+              }
+            </td>
+            <td class="px-3 py-2.5 align-top">
+              <div class="font-bold text-slate-900">${escapeHtml(r.namaNasabah || '-')}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(r.alamatUsaha || r.alamatKtp || '-')}</div>
+            </td>
+            <td class="px-3 py-2.5 align-top whitespace-nowrap">
+              <div class="font-mono text-xs font-semibold text-bkk-navy">${escapeHtml(r.noRekening || '-')}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(r.noTelpHp || '-')}</div>
+            </td>
+            <td class="px-3 py-2.5 align-top">
+              <div class="font-semibold text-slate-800">${escapeHtml(r.produk || '-')}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(r.tglRealisasi || '-')} ${r.jangkaWaktu ? `• ${escapeHtml(r.jangkaWaktu)}` : ''}</div>
+            </td>
+            <td class="px-3 py-2.5 align-top text-right whitespace-nowrap">
+              <div class="font-semibold text-slate-800">Plf: ${formatCurrency(r.plafond)}</div>
+              <div class="text-[11px] font-bold text-bkk-emerald">Baki: ${formatCurrency(r.bakiDebet)}</div>
+            </td>
+            <td class="px-3 py-2.5 align-top text-right whitespace-nowrap">
+              <div class="font-bold ${totalTunggakan > 0 ? 'text-red-700' : 'text-slate-600'}">${formatCurrency(totalTunggakan)}</div>
+              <div class="text-[11px] text-slate-500">P: ${formatRupiah(r.tunggakanPokok)} / B: ${formatRupiah(r.tunggakanBunga)}</div>
+            </td>
+            <td class="px-3 py-2.5 align-top">
+              <div class="font-semibold text-slate-800">${escapeHtml(r.petugasVisit || '-')}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(r.statusProspek || '-')} ${r.lokasiVisit ? `• ${escapeHtml(r.lokasiVisit)}` : ''}</div>
+            </td>
+          `;
+          els.excelPreviewTableBody.appendChild(tr);
+        });
+
+        els.excelPreviewModal.classList.remove('hidden');
+        els.excelPreviewModal.classList.add('flex');
+      }
+
+      function closeExcelPreviewModal() {
+        els.excelPreviewModal.classList.add('hidden');
+        els.excelPreviewModal.classList.remove('flex');
+        pendingExcelRows = [];
+      }
+
+      function loadSingleExcelRowToForm(idx) {
+        const item = pendingExcelRows[idx];
+        if (!item || !item.record) return;
+
+        const rec = { ...item.record };
+        if (!item.isUpdate) {
+          rec.id = null;
+        }
+        populateForm(rec);
+        closeExcelPreviewModal();
+        switchTab('form');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(
+          `Data nasabah "${rec.namaNasabah}" (${item.isUpdate ? 'Update Eksisting' : 'Baru'}) dimuat ke Form.`,
+          'info'
+        );
+      }
+
+      function applyPendingExcelImport() {
+        if (!pendingExcelRows.length) {
+          closeExcelPreviewModal();
+          return;
+        }
+
+        const mode = els.excelApplyModeSelect.value;
+
+        if (mode === 'LOAD_SELECTED_ONLY') {
+          loadSingleExcelRowToForm(0);
+          return;
+        }
+
+        let updatedCount = 0;
+        let insertedCount = 0;
+        let firstAppliedRecord = null;
+
+        pendingExcelRows.forEach((item) => {
+          const rec = { ...item.record };
+          const existingIdx = visits.findIndex((v) => v.id === rec.id);
+
+          if (existingIdx >= 0) {
+            visits[existingIdx] = rec;
+            updatedCount += 1;
+          } else {
+            const matchByData = findMatchingExistingVisit(rec.namaNasabah, rec.noRekening);
+            if (matchByData) {
+              const idxMatch = visits.findIndex((v) => v.id === matchByData.id);
+              visits[idxMatch] = { ...matchByData, ...rec, id: matchByData.id, docNumber: matchByData.docNumber };
+              updatedCount += 1;
+            } else {
+              visits.unshift(rec);
+              insertedCount += 1;
+            }
+          }
+
+          if (!firstAppliedRecord) {
+            firstAppliedRecord = rec;
+          }
+        });
 
         saveVisitsToStorage();
         renderHistoryTable();
 
-        if (resetAfter) {
-          resetFormToDefault();
+        if (mode === 'UPSERT_AND_LOAD_FIRST' && firstAppliedRecord) {
+          populateForm(firstAppliedRecord);
+          switchTab('form');
           window.scrollTo({ top: 0, behavior: 'smooth' });
-        } else {
-          editingId = data.id;
-          els.docStatusDisplay.textContent = 'Tersimpan di Perangkat';
-          els.formModeBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600"></span> Tersimpan: ${escapeHtml(data.namaNasabah)}`;
         }
-      }
 
-      function handleGetGps() {
-        if (!navigator.geolocation) {
-          els.gpsStatusText.textContent = 'Browser tidak mendukung fitur geolokasi.';
-          showToast('Geolokasi tidak didukung di perangkat ini.', 'warning');
-          return;
-        }
-        els.gpsStatusText.textContent = 'Mengambil koordinat GPS...';
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            const lat = pos.coords.latitude.toFixed(6);
-            const lng = pos.coords.longitude.toFixed(6);
-            els.koordinatGps.value = `${lat}, ${lng}`;
-            els.gpsStatusText.textContent = `Koordinat GPS berhasil diambil (akurasi ±${Math.round(pos.coords.accuracy)}m).`;
-            showToast('Koordinat GPS berhasil diambil.', 'success');
-          },
-          (err) => {
-            console.warn('GPS error:', err);
-            els.gpsStatusText.textContent = 'Gagal mengambil GPS otomatis. Silakan ketik koordinat manual bila perlu.';
-            showToast('Tidak dapat mengakses lokasi GPS.', 'warning');
-          },
-          { enableHighAccuracy: true, timeout: 10000 }
+        closeExcelPreviewModal();
+        showToast(
+          `Import selesai: ${insertedCount} nasabah baru ditambahkan, ${updatedCount} data eksisting diperbarui.`,
+          'success'
         );
       }
 
@@ -1643,6 +1979,7 @@
         reader.readAsDataURL(file);
       }
 
+      /* Format ringkasan laporan untuk WhatsApp */
       function buildWhatsappSummary(d) {
         const totalTunggakan = (Number(d.tunggakanPokok) || 0) + (Number(d.tunggakanBunga) || 0);
         const lines = [
@@ -1682,18 +2019,9 @@
         window.open(url, '_blank', 'noopener,noreferrer');
       }
 
+      /* Menyalin teks dengan document.execCommand('copy') agar aman di dalam iframe */
       function copyWhatsappText(data) {
         const text = buildWhatsappSummary(data);
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text)
-            .then(() => showToast('Ringkasan WA berhasil disalin ke clipboard.', 'success'))
-            .catch(() => fallbackCopyText(text));
-        } else {
-          fallbackCopyText(text);
-        }
-      }
-
-      function fallbackCopyText(text) {
         const ta = document.createElement('textarea');
         ta.value = text;
         ta.style.position = 'fixed';
@@ -1702,7 +2030,7 @@
         ta.select();
         try {
           document.execCommand('copy');
-          showToast('Ringkasan WA berhasil disalin.', 'success');
+          showToast('Ringkasan WA berhasil disalin ke clipboard.', 'success');
         } catch {
           showToast('Gagal menyalin teks.', 'error');
         }
@@ -2043,6 +2371,43 @@
             }
           );
         });
+
+        els.importExcelFormBtn.addEventListener('click', () => els.importExcelInput.click());
+        els.importExcelHistoryBtn.addEventListener('click', () => els.importExcelInput.click());
+        els.downloadTemplateExcelBtn.addEventListener('click', downloadExcelTemplate);
+        els.downloadTemplateHistoryBtn.addEventListener('click', downloadExcelTemplate);
+        els.importExcelInput.addEventListener('change', handleExcelFileSelect);
+
+        els.closeExcelModalBtn.addEventListener('click', closeExcelPreviewModal);
+        els.cancelExcelImportBtn.addEventListener('click', closeExcelPreviewModal);
+        els.excelPreviewModal.addEventListener('click', (e) => {
+          if (e.target === els.excelPreviewModal) closeExcelPreviewModal();
+        });
+        els.applyExcelImportBtn.addEventListener('click', applyPendingExcelImport);
+
+        els.excelPreviewTableBody.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-excel-load-idx]');
+          if (!btn) return;
+          const idx = parseInt(btn.getAttribute('data-excel-load-idx'), 10);
+          if (!Number.isNaN(idx)) {
+            loadSingleExcelRowToForm(idx);
+          }
+        });
+
+        if (els.quickLookupSearchInput) {
+          els.quickLookupSearchInput.addEventListener('input', refreshQuickLookupNasabah);
+        }
+        if (els.quickLookupNasabahSelect) {
+          els.quickLookupNasabahSelect.addEventListener('change', (e) => {
+            const selectedId = e.target.value;
+            if (!selectedId) return;
+            const found = visits.find((v) => v.id === selectedId);
+            if (found) {
+              populateForm(found);
+              showToast(`Data nasabah "${found.namaNasabah}" ditampilkan pada form.`, 'info');
+            }
+          });
+        }
 
         els.fillSampleBtn.addEventListener('click', fillSampleData);
 
