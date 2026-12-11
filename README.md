@@ -1,146 +1,71 @@
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MONBIS MONEV DES 2026 | Portal Monitoring Bisnis & Kredit</title>
+  <title>Portal Monitoring & Data | stephanusyudha.github.io</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      --portal-dark: #071e3d;
-      --portal-mid: #0e3a73;
-      --portal-accent: #1d6fd8;
-      --portal-gold: #f59e0b;
-      --portal-bg: #eef2f6;
-      --portal-border: #d6dde6;
+      --navy: #081d38;
+      --blue: #14539e;
+      --accent: #0ea5e9;
+      --surface: #f1f5f9;
+      --border: #dbe3ec;
     }
 
     body {
-      background-color: var(--portal-bg);
+      background-color: var(--surface);
       color: #0f172a;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       font-size: 0.88rem;
-      margin: 0;
     }
 
-    .tabular-nums {
+    .num {
       font-variant-numeric: tabular-nums;
     }
 
-    /* Top Header Portal */
-    .portal-header {
-      background: linear-gradient(90deg, var(--portal-dark) 0%, var(--portal-mid) 65%, var(--portal-accent) 100%);
-      color: #ffffff;
-      padding: 0.6rem 1.25rem;
-      border-bottom: 3px solid var(--portal-gold);
-      box-shadow: 0 2px 8px rgba(7, 30, 61, 0.2);
+    .app-header {
+      background: linear-gradient(95deg, var(--navy) 0%, var(--blue) 70%, #1d6fd8 100%);
+      color: #fff;
+      padding: 0.65rem 1.2rem;
+      border-bottom: 3px solid #f59e0b;
     }
 
-    .portal-logo {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
+    .sub-bar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 0.4rem 1.2rem;
     }
 
-    .portal-logo-badge {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 8px;
-      padding: 0.35rem 0.55rem;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      font-size: 0.85rem;
-    }
-
-    .portal-sub {
-      font-size: 0.72rem;
-      color: #cbd5e1;
-      display: block;
-      line-height: 1.1;
-    }
-
-    /* Sub-Navigation Bar */
-    .portal-nav {
-      background: #ffffff;
-      border-bottom: 1px solid var(--portal-border);
-      padding: 0.35rem 1.25rem;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-
-    .portal-nav .nav-link {
+    .sub-bar .nav-link {
       color: #334155;
       font-weight: 600;
-      font-size: 0.83rem;
-      padding: 0.45rem 0.85rem;
+      font-size: 0.82rem;
       border-radius: 6px;
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
+      padding: 0.42rem 0.8rem;
     }
 
-    .portal-nav .nav-link:hover {
-      background: #f1f5f9;
-      color: var(--portal-dark);
+    .sub-bar .nav-link.active {
+      background: var(--blue);
+      color: #fff;
     }
 
-    .portal-nav .nav-link.active {
-      background: var(--portal-mid);
-      color: #ffffff;
+    .panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
 
-    /* Filter Control Bar */
-    .filter-strip {
-      background: #ffffff;
-      border: 1px solid var(--portal-border);
-      border-radius: 8px;
-      padding: 0.65rem 0.9rem;
-      margin-bottom: 1rem;
-    }
-
-    /* Summary Metric Strip */
-    .metric-card {
-      background: #ffffff;
-      border: 1px solid var(--portal-border);
-      border-radius: 8px;
-      padding: 0.85rem 1rem;
-      border-top: 3px solid var(--m-color, var(--portal-mid));
-      height: 100%;
-    }
-
-    .metric-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: #64748b;
-      letter-spacing: 0.4px;
-    }
-
-    .metric-value {
-      font-size: 1.18rem;
-      font-weight: 700;
-      color: #0f172a;
-      margin: 0.2rem 0;
-    }
-
-    .metric-foot {
-      font-size: 0.75rem;
-      color: #475569;
-    }
-
-    /* Panel & Table */
-    .portal-card {
-      background: #ffffff;
-      border: 1px solid var(--portal-border);
-      border-radius: 8px;
-      overflow: hidden;
-    }
-
-    .portal-card-header {
-      background: #f8fafc;
-      border-bottom: 1px solid var(--portal-border);
+    .panel-head {
       padding: 0.65rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 10px 10px 0 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -148,667 +73,549 @@
       gap: 0.5rem;
     }
 
-    .portal-card-title {
-      font-weight: 700;
-      font-size: 0.86rem;
-      color: var(--portal-dark);
-      margin: 0;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--k-color, var(--blue));
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      height: 100%;
     }
 
-    .table-container {
-      max-height: 520px;
+    .kpi-lbl {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #64748b;
+      letter-spacing: 0.4px;
+    }
+
+    .kpi-val {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 0.2rem 0;
+    }
+
+    .table-box {
+      max-height: 500px;
       overflow: auto;
     }
 
     .table thead th {
       position: sticky;
       top: 0;
-      background: #0e3a73;
-      color: #ffffff;
+      background: var(--blue);
+      color: #fff;
       font-size: 0.74rem;
-      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.3px;
-      border-color: #1d569e;
-      z-index: 2;
       white-space: nowrap;
-      padding: 0.5rem 0.65rem;
+      z-index: 2;
     }
 
     .table tbody td {
-      padding: 0.45rem 0.65rem;
       font-size: 0.82rem;
       white-space: nowrap;
-      border-color: #e2e8f0;
+      vertical-align: middle;
     }
 
-    .row-highlight {
-      background-color: #eff6ff !important;
-      font-weight: 700;
-    }
+    .neg { color: #dc2626; font-weight: 600; }
+    .pos { color: #15803d; font-weight: 600; }
 
-    .neg-val { color: #dc2626; font-weight: 600; }
-    .pos-val { color: #15803d; font-weight: 600; }
-
-    /* Loading Overlay */
-    .spinner-backdrop {
+    #loadingBar {
       position: fixed;
       inset: 0;
-      background: rgba(7, 30, 61, 0.28);
+      background: rgba(8, 29, 56, 0.25);
       backdrop-filter: blur(1.5px);
-      z-index: 3000;
+      z-index: 2000;
       display: none;
       align-items: center;
       justify-content: center;
-    }
-
-    .spinner-box {
-      background: #ffffff;
-      border: 1px solid var(--portal-border);
-      border-radius: 10px;
-      padding: 1rem 1.5rem;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.16);
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
     }
   </style>
 </head>
 <body>
 
 <!-- LOADING -->
-<div id="loadingOverlay" class="spinner-backdrop">
-  <div class="spinner-box">
+<div id="loadingBar">
+  <div class="bg-white border rounded-3 px-4 py-3 shadow d-flex align-items-center gap-2">
     <div class="spinner-border spinner-border-sm text-primary"></div>
-    <span id="loadingText" class="fw-semibold text-dark">Memuat data monitoring...</span>
+    <span id="loadingMsg" class="fw-semibold small">Memuat data...</span>
   </div>
 </div>
 
 <!-- TOAST -->
-<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 3100;">
-  <div id="toastEl" class="toast align-items-center text-bg-dark border-0" role="alert">
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 2200;">
+  <div id="toastBox" class="toast align-items-center text-bg-dark border-0" role="alert">
     <div class="d-flex">
-      <div class="toast-body" id="toastText">Notifikasi</div>
+      <div class="toast-body small" id="toastMsg">Siap</div>
       <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
     </div>
   </div>
 </div>
 
-<!-- TOP HEADER -->
-<header class="portal-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-  <div class="portal-logo">
-    <div class="portal-logo-badge"><i class="bi bi-bank2"></i> MONBIS</div>
+<!-- HEADER -->
+<header class="app-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div class="d-flex align-items-center gap-2">
+    <span class="badge bg-warning text-dark fw-bold px-2 py-2"><i class="bi bi-layers-half"></i> PORTAL</span>
     <div>
-      <span class="fw-bold" style="font-size: 0.98rem;">MONITORING & EVALUASI KREDIT — DESEMBER 2026</span>
-      <span class="portal-sub">Sinkronisasi Langsung Spreadsheet Monev_Des 2026 • Proyeksi RBB & Target Monev</span>
+      <div class="fw-bold" style="font-size: 0.96rem;">SISTEM MONITORING & DATA TERPADU</div>
+      <div class="small text-light opacity-75">stephanusyudha.github.io • Google Sheets & Apps Script</div>
     </div>
   </div>
-
-  <div class="d-flex align-items-center gap-2 flex-wrap">
-    <span class="badge bg-warning text-dark fw-bold px-2 py-1" id="branchPill">MEMUAT...</span>
-    <span class="small text-light opacity-75 d-none d-md-inline" id="syncTime">-</span>
+  <div class="d-flex align-items-center gap-2">
+    <span class="badge rounded-pill bg-success bg-opacity-25 border border-success-subtle text-white px-3 py-2" id="statusBadge">
+      <i class="bi bi-check-circle-fill text-success"></i> Online Ready
+    </span>
+    <span class="small text-light opacity-75 d-none d-md-inline" id="lastSync">-</span>
   </div>
 </header>
 
-<!-- SUB NAV -->
-<nav class="portal-nav">
-  <ul class="nav nav-pills gap-1 flex-nowrap overflow-auto" id="portalTabs" role="tablist">
+<!-- NAV -->
+<nav class="sub-bar">
+  <ul class="nav nav-pills gap-1 flex-nowrap overflow-auto" role="tablist">
     <li class="nav-item">
-      <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tabSummary" onclick="setExportTarget('matrixTable')">
-        <i class="bi bi-grid-1x2-fill"></i> Ringkasan & Dashboard
+      <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#viewRingkasan">
+        <i class="bi bi-speedometer2"></i> Ringkasan
       </button>
     </li>
     <li class="nav-item">
-      <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabBranchDetail" onclick="ensureLoaded('branch')">
-        <i class="bi bi-building"></i> Rekap Per Cabang
+      <button class="nav-link" data-bs-toggle="pill" data-bs-target="#viewData">
+        <i class="bi bi-table"></i> Data & Pencarian
       </button>
     </li>
     <li class="nav-item">
-      <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabDebitur" onclick="setExportTarget('debiturResultTable')">
-        <i class="bi bi-person-lines-fill"></i> Data Debitur
+      <button class="nav-link" data-bs-toggle="pill" data-bs-target="#viewInput">
+        <i class="bi bi-plus-square"></i> Input / Update
       </button>
     </li>
     <li class="nav-item">
-      <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabCommitment" onclick="ensureLoaded('commitment')">
-        <i class="bi bi-bar-chart-steps"></i> Komitmen & Pipeline
-      </button>
-    </li>
-    <li class="nav-item">
-      <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabEntry" onclick="setExportTarget(null)">
-        <i class="bi bi-pencil-square"></i> Input Progres
+      <button class="nav-link" data-bs-toggle="pill" data-bs-target="#viewPengaturan">
+        <i class="bi bi-sliders"></i> Koneksi & Impor Excel
       </button>
     </li>
   </ul>
 </nav>
 
-<div class="container-fluid py-3 px-3">
-  <!-- GLOBAL FILTER BAR -->
-  <div class="filter-strip d-flex flex-wrap justify-content-between align-items-center gap-2">
-    <div class="d-flex flex-wrap align-items-center gap-2">
-      <label for="branchSelect" class="fw-bold small text-secondary mb-0">
-        <i class="bi bi-geo-alt-fill text-primary"></i> UNIT / KANTOR CABANG:
-      </label>
-      <select id="branchSelect" class="form-select form-select-sm fw-semibold" style="width: 220px;" onchange="onBranchChange()">
-        <option value="CURRENT">Memuat...</option>
-      </select>
-    </div>
-
-    <div class="d-flex align-items-center gap-2">
-      <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="forceRefresh()">
-        <i class="bi bi-arrow-repeat"></i> Sinkronkan Data
-      </button>
-      <button class="btn btn-sm btn-success fw-semibold" onclick="exportToExcel()">
-        <i class="bi bi-download"></i> Unduh Excel
-      </button>
-    </div>
-  </div>
-
-  <!-- TAB CONTENTS -->
+<!-- CONTENT -->
+<main class="container-fluid py-3 px-3">
   <div class="tab-content">
 
-    <!-- 1. RINGKASAN & DASHBOARD -->
-    <div class="tab-pane fade show active" id="tabSummary">
-      <!-- KPI CARDS -->
-      <div class="row g-2 g-md-3 mb-3" id="kpiCards"></div>
+    <!-- TAB 1: RINGKASAN -->
+    <div class="tab-pane fade show active" id="viewRingkasan">
+      <div class="panel p-2 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="small fw-bold text-secondary px-1">FILTER / UNIT:</span>
+          <select id="unitFilter" class="form-select form-select-sm fw-semibold" style="width: 220px;" onchange="applyUnitFilter()">
+            <option value="ALL">Semua Unit / Konsolidasi</option>
+          </select>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="syncFromApi()">
+            <i class="bi bi-arrow-clockwise"></i> Refresh Data
+          </button>
+          <button class="btn btn-sm btn-success fw-semibold" onclick="exportTable('summaryGrid', 'Ringkasan_Data')">
+            <i class="bi bi-file-earmark-excel"></i> Export Excel
+          </button>
+        </div>
+      </div>
 
-      <!-- CHARTS -->
+      <div class="row g-2 g-md-3 mb-3" id="kpiGrid"></div>
+
       <div class="row g-3 mb-3">
         <div class="col-lg-8">
-          <div class="portal-card h-100">
-            <div class="portal-card-header">
-              <h6 class="portal-card-title"><i class="bi bi-bar-chart-fill"></i> Perbandingan Kolektibilitas (Miliar Rp)</h6>
-              <span class="small text-muted">Aktual vs Proyeksi Dec-26 vs Target RBB</span>
+          <div class="panel h-100">
+            <div class="panel-head">
+              <span class="fw-bold small text-uppercase">Grafik Perbandingan Utama</span>
+              <span class="small text-muted" id="chartUnitLabel">-</span>
             </div>
-            <div class="p-3" style="height: 265px;">
-              <canvas id="barChart"></canvas>
+            <div class="p-3" style="height: 260px;">
+              <canvas id="mainBarChart"></canvas>
             </div>
           </div>
         </div>
         <div class="col-lg-4">
-          <div class="portal-card h-100">
-            <div class="portal-card-header">
-              <h6 class="portal-card-title"><i class="bi bi-pie-chart-fill"></i> Komposisi Kredit Aktual</h6>
-              <span class="small text-muted">L / DP / KL / D / M</span>
+          <div class="panel h-100">
+            <div class="panel-head">
+              <span class="fw-bold small text-uppercase">Distribusi Komposisi</span>
             </div>
-            <div class="p-3" style="height: 265px;">
-              <canvas id="pieChart"></canvas>
+            <div class="p-3" style="height: 260px;">
+              <canvas id="subDoughnutChart"></canvas>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- MATRIX TABLE -->
-      <div class="portal-card">
-        <div class="portal-card-header">
-          <h6 class="portal-card-title"><i class="bi bi-table"></i> Tabel Monitoring Proyeksi RBB 2026 & Target Monev</h6>
-          <span class="small text-muted">Sumber: Sheet Dashboard_Master</span>
+      <div class="panel">
+        <div class="panel-head">
+          <span class="fw-bold small text-uppercase">Tabel Ringkasan</span>
+          <span class="small text-muted" id="summaryRowCount">0 baris</span>
         </div>
-        <div class="table-container tabular-nums">
-          <table class="table table-bordered table-hover align-middle mb-0" id="matrixTable">
-            <thead>
-              <tr>
-                <th>Komponen</th>
-                <th class="text-end">AKTUAL</th>
-                <th class="text-end">Proyeksi Dec-26</th>
-                <th class="text-end">Carry Over</th>
-                <th class="text-end">Target Dec-26 (Monev)</th>
-                <th class="text-end">Target vs Proyeksi</th>
-                <th class="text-end">Target RBB 2026</th>
-                <th class="text-end">TARGET MONEV</th>
-                <th class="text-end">AKTUAL vs MONEV</th>
-              </tr>
-            </thead>
-            <tbody id="matrixTbody"></tbody>
+        <div class="table-box num">
+          <table class="table table-bordered table-hover mb-0" id="summaryGrid">
+            <thead><tr id="summaryHead"></tr></thead>
+            <tbody id="summaryBody"></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- 2. REKAP PER CABANG -->
-    <div class="tab-pane fade" id="tabBranchDetail">
-      <div class="portal-card">
-        <div class="portal-card-header">
-          <h6 class="portal-card-title"><i class="bi bi-building"></i> Data Lembar Kerja Cabang (1_KCU s.d. 28_BTG)</h6>
-          <div class="d-flex flex-wrap gap-2">
-            <select id="branchSheetDropdown" class="form-select form-select-sm" style="width: 190px;" onchange="loadSheetInto('branch', this.value)"></select>
-            <input type="text" class="form-control form-control-sm" style="width: 220px;" placeholder="Cari baris..." oninput="filterRows('branchTableWrap', this.value)">
+    <!-- TAB 2: DATA & PENCARIAN -->
+    <div class="tab-pane fade" id="viewData">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="fw-bold small text-uppercase">Eksplorasi Data & Pencarian Cepat</span>
+          <div class="d-flex gap-2 flex-wrap">
+            <input type="text" id="quickSearch" class="form-control form-control-sm" style="width: 240px;" placeholder="Cari nama, kode, status..." oninput="debouncedFilter()">
+            <button class="btn btn-sm btn-success fw-semibold" onclick="exportTable('masterGrid', 'Data_Tersaring')">
+              <i class="bi bi-download"></i> Excel
+            </button>
           </div>
         </div>
-        <div id="branchTableWrap" class="table-container tabular-nums"></div>
-      </div>
-    </div>
-
-    <!-- 3. DATA DEBITUR -->
-    <div class="tab-pane fade" id="tabDebitur">
-      <div class="portal-card">
-        <div class="portal-card-header">
-          <h6 class="portal-card-title"><i class="bi bi-search"></i> Pencarian Nominatif Debitur</h6>
-          <span class="small text-muted" id="debiturCountLabel">Siap mencari</span>
+        <div class="table-box num">
+          <table class="table table-bordered table-striped table-hover mb-0" id="masterGrid">
+            <thead><tr id="masterHead"></tr></thead>
+            <tbody id="masterBody"></tbody>
+          </table>
         </div>
-        <div class="p-3">
-          <form class="row g-2 mb-3" onsubmit="searchDebiturSubmit(event)">
-            <div class="col-md-5">
-              <input type="text" id="qDebitur" class="form-control form-control-sm" placeholder="Nama debitur, no. rekening, atau kolektibilitas...">
-            </div>
-            <div class="col-md-4">
-              <input type="text" id="qBranch" class="form-control form-control-sm" placeholder="Filter cabang (opsional)">
-            </div>
-            <div class="col-md-3 d-flex gap-1">
-              <button type="submit" class="btn btn-sm btn-primary w-100 fw-semibold"><i class="bi bi-search"></i> Cari</button>
-              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="clearDebitur()"><i class="bi bi-x"></i></button>
-            </div>
-          </form>
-          <div id="debiturTableWrap" class="table-container tabular-nums">
-            <div class="p-4 text-center text-muted small">Masukkan kata kunci lalu tekan <strong>Cari</strong>.</div>
+        <div class="p-2 border-top d-flex justify-content-between align-items-center flex-wrap gap-2 bg-light rounded-bottom">
+          <small class="text-muted" id="pageInfo">Halaman 1</small>
+          <div class="btn-group btn-group-sm">
+            <button class="btn btn-outline-secondary" onclick="prevPage()"><i class="bi bi-chevron-left"></i> Prev</button>
+            <button class="btn btn-outline-secondary" onclick="nextPage()">Next <i class="bi bi-chevron-right"></i></button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 4. KOMITMEN & PIPELINE -->
-    <div class="tab-pane fade" id="tabCommitment">
-      <div class="portal-card">
-        <div class="portal-card-header">
-          <div class="d-flex flex-wrap gap-1" id="commitSheetBtns">
-            <button class="btn btn-sm btn-primary" data-sheet="KOMITMEN DES" onclick="switchCommitSheet(this)">KOMITMEN DES</button>
-            <button class="btn btn-sm btn-outline-primary" data-sheet="Proyeksi Desember" onclick="switchCommitSheet(this)">Proyeksi Desember</button>
-            <button class="btn btn-sm btn-outline-primary" data-sheet="Pipeline Kredit" onclick="switchCommitSheet(this)">Pipeline Kredit</button>
-            <button class="btn btn-sm btn-outline-primary" data-sheet="Pelunasan" onclick="switchCommitSheet(this)">Pelunasan</button>
-            <button class="btn btn-sm btn-outline-primary" data-sheet="04_Skenario" onclick="switchCommitSheet(this)">04_Skenario</button>
-          </div>
-          <input type="text" class="form-control form-control-sm" style="width: 220px;" placeholder="Filter data..." oninput="filterRows('commitTableWrap', this.value)">
+    <!-- TAB 3: INPUT / UPDATE -->
+    <div class="tab-pane fade" id="viewInput">
+      <div class="panel" style="max-width: 660px;">
+        <div class="panel-head">
+          <span class="fw-bold small text-uppercase">Tambah / Kirim Data ke Google Sheets</span>
         </div>
-        <div id="commitTableWrap" class="table-container tabular-nums"></div>
-      </div>
-    </div>
-
-    <!-- 5. INPUT PROGRES -->
-    <div class="tab-pane fade" id="tabEntry">
-      <div class="portal-card" style="max-width: 660px;">
-        <div class="portal-card-header">
-          <h6 class="portal-card-title"><i class="bi bi-cloud-upload"></i> Input Progres Komitmen / Pipeline</h6>
-        </div>
-        <form class="p-3" onsubmit="submitEntryForm(event)">
+        <form class="p-3" onsubmit="submitForm(event)">
           <div class="row g-3">
             <div class="col-md-6">
-              <label class="form-label small fw-bold">Sheet Tujuan</label>
-              <select id="entrySheet" class="form-select form-select-sm" required>
-                <option value="Pipeline Kredit">Pipeline Kredit</option>
-                <option value="Pelunasan">Pelunasan</option>
-                <option value="KOMITMEN DES">KOMITMEN DES</option>
-              </select>
+              <label class="form-label small fw-bold">Target Sheet / Kategori</label>
+              <input type="text" id="fTarget" class="form-control form-control-sm" value="Pipeline Kredit" required>
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-bold">Kantor Cabang</label>
-              <input type="text" id="entryBranch" class="form-control form-control-sm" placeholder="Contoh: KC. Kota Pekalongan" required>
+              <label class="form-label small fw-bold">Unit / Cabang</label>
+              <input type="text" id="fUnit" class="form-control form-control-sm" placeholder="Contoh: KC. Kota Pekalongan" required>
             </div>
             <div class="col-12">
-              <label class="form-label small fw-bold">Nama Debitur / Keterangan</label>
-              <input type="text" id="entryDesc" class="form-control form-control-sm" placeholder="Nama debitur atau uraian komitmen" required>
+              <label class="form-label small fw-bold">Nama / Keterangan</label>
+              <input type="text" id="fDesc" class="form-control form-control-sm" placeholder="Nama nasabah/debitur atau catatan progres" required>
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-bold">Nominal (Rp)</label>
-              <input type="number" id="entryNominal" class="form-control form-control-sm tabular-nums" min="0" step="any" placeholder="0" required>
+              <label class="form-label small fw-bold">Nominal / Nilai</label>
+              <input type="number" id="fNominal" class="form-control form-control-sm num" step="any" placeholder="0" required>
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-bold">Status / Kolektibilitas</label>
-              <select id="entryStatus" class="form-select form-select-sm">
-                <option value="Lancar (L)">Lancar (L)</option>
-                <option value="DPK (DP)">DPK (DP)</option>
-                <option value="Kurang Lancar (KL)">Kurang Lancar (KL)</option>
-                <option value="Diragukan (D)">Diragukan (D)</option>
-                <option value="Macet (M)">Macet (M)</option>
-                <option value="Lunas / Recovery">Lunas / Recovery</option>
-              </select>
+              <label class="form-label small fw-bold">Status</label>
+              <input type="text" id="fStatus" class="form-control form-control-sm" placeholder="Aktif / Proses / Lunas">
             </div>
           </div>
           <div class="mt-3 d-flex gap-2">
-            <button type="submit" class="btn btn-sm btn-primary fw-semibold px-3"><i class="bi bi-save"></i> Simpan ke Spreadsheet</button>
+            <button type="submit" class="btn btn-sm btn-primary fw-semibold px-3">
+              <i class="bi bi-send"></i> Kirim Data
+            </button>
             <button type="reset" class="btn btn-sm btn-outline-secondary">Reset</button>
           </div>
         </form>
       </div>
     </div>
 
+    <!-- TAB 4: KONEKSI & IMPOR EXCEL -->
+    <div class="tab-pane fade" id="viewPengaturan">
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <div class="panel h-100">
+            <div class="panel-head">
+              <span class="fw-bold small text-uppercase">Konfigurasi URL Google Apps Script</span>
+            </div>
+            <div class="p-3">
+              <label class="form-label small fw-bold">Endpoint Web App (/exec)</label>
+              <input type="url" id="cfgGasUrl" class="form-control form-control-sm mb-2" placeholder="https://script.google.com/macros/s/.../exec">
+              <button class="btn btn-sm btn-primary fw-semibold" onclick="saveGasConfig()">
+                <i class="bi bi-check2"></i> Simpan & Hubungkan
+              </button>
+              <div class="form-text">Tersimpan otomatis di browser (<code>localStorage</code>).</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="panel h-100">
+            <div class="panel-head">
+              <span class="fw-bold small text-uppercase">Impor File Excel / CSV Lokal</span>
+            </div>
+            <div class="p-3">
+              <label class="form-label small fw-bold">Pilih File (.xlsx, .xls, .csv)</label>
+              <input type="file" id="excelFileInput" class="form-control form-control-sm" accept=".xlsx,.xls,.csv" onchange="handleExcelImport(event)">
+              <div class="form-text">Memproses data langsung di browser tanpa mengunggah file ke server.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
-</div>
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-  // Isi jika di-host di luar Google Apps Script (misalnya GitHub Pages)
-  const GAS_API_URL = "";
+  const APP_CONFIG = {
+    storageKeyUrl: "https://script.google.com/macros/s/AKfycbwcuZnQPmFLd5UkQHPqKkPX9bkVy4Tit2Ia7NpdZgjg8aXylteLFw-MTVDcKvmyf3P7/exec",
+    defaultGasUrl: "", // Isi URL Web App Apps Script Anda di sini jika ingin permanen
+    pageSize: 30
+  };
 
-  const ALL_BRANCHES = [
-    "KONSOLIDASI", "KC. Utama", "KC. Rembang", "KC. Pati", "KC. Demak", "KC. Kendal",
-    "KC. Salatiga", "KC. Semarang", "KC. Wonogiri", "KC. Kota Surakarta", "KC. Karanganyar",
-    "KC. Sukoharjo", "KC. Sragen", "KC. Boyolali", "KC. Magelang", "KC. Wonosobo",
-    "KC. Purworejo", "KC. Kebumen", "KC. Banjarnegara", "KC. Purbalingga", "KC. Banyumas",
-    "KC. Cilacap", "KC. Kab. Tegal", "KC. Brebes", "KC. Kota Tegal", "KC. Pemalang",
-    "KC. Kota Pekalongan", "KC. Kab. Pekalongan", "KC. Batang"
-  ];
+  let rawHeaders = [];
+  let rawRows = [];
+  let filteredRows = [];
+  let currentPage = 1;
+  let barChart = null;
+  let doughnutChart = null;
+  let filterTimer = null;
 
-  let barChartObj = null;
-  let pieChartObj = null;
-  let exportTableId = "matrixTable";
-  const tabCacheState = { branch: false, commitment: false };
+  function showLoading(show, msg = "Memproses...") {
+    document.getElementById("loadingMsg").textContent = msg;
+    document.getElementById("loadingBar").style.display = show ? "flex" : "none";
+  }
 
-  function notify(msg, type = "dark") {
-    const el = document.getElementById("toastEl");
+  function toast(msg, type = "dark") {
+    const el = document.getElementById("toastBox");
     el.className = `toast align-items-center text-bg-${type} border-0`;
-    document.getElementById("toastText").textContent = msg;
+    document.getElementById("toastMsg").textContent = msg;
     new bootstrap.Toast(el, { delay: 3000 }).show();
   }
 
-  function toggleLoading(show, msg = "Memproses...") {
-    document.getElementById("loadingText").textContent = msg;
-    document.getElementById("loadingOverlay").style.display = show ? "flex" : "none";
+  function getGasUrl() {
+    return localStorage.getItem(APP_CONFIG.storageKeyUrl) || APP_CONFIG.defaultGasUrl || "";
   }
 
-  function setExportTarget(id) {
-    exportTableId = id;
+  function saveGasConfig() {
+    const url = document.getElementById("cfgGasUrl").value.trim();
+    if (!url) return toast("Masukkan URL Web App terlebih dahulu", "warning");
+    localStorage.setItem(APP_CONFIG.storageKeyUrl, url);
+    toast("URL tersimpan. Mencoba sinkronisasi...", "success");
+    syncFromApi();
   }
 
-  function callServer(fn, params = {}) {
-    return new Promise((resolve, reject) => {
-      if (typeof google !== "undefined" && google.script && google.script.run) {
-        const exec = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
-        if (fn === "getInitData") exec.getInitData(Boolean(params.force));
-        else if (fn === "getDashboardByBranch") exec.getDashboardByBranch(params.branch);
-        else if (fn === "getGenericSheetData") exec.getGenericSheetData(params.sheet, params.limit || 350);
-        else if (fn === "searchDebitur") exec.searchDebitur(params.q, params.branch);
-        else if (fn === "processWriteAction") exec.processWriteAction(params);
-      } else if (GAS_API_URL) {
-        if (fn === "processWriteAction") {
-          fetch(GAS_API_URL, { method: "POST", body: JSON.stringify(params) })
-            .then(r => r.json()).then(res => res.status === "success" ? resolve(res.data) : reject(res.message)).catch(reject);
-        } else {
-          const u = new URL(GAS_API_URL);
-          u.searchParams.set("action", fn === "getGenericSheetData" ? "getSheetData" : fn);
-          Object.entries(params).forEach(([k, v]) => u.searchParams.set(k, v));
-          fetch(u).then(r => r.json()).then(res => res.status === "success" ? resolve(res.data) : reject(res.message)).catch(reject);
-        }
-      } else {
-        reject("URL Web App belum dikonfigurasi.");
+  async function syncFromApi() {
+    const url = getGasUrl();
+    if (!url) {
+      toast("URL Apps Script belum diatur. Gunakan menu Koneksi & Impor Excel.", "info");
+      return;
+    }
+    showLoading(true, "Mengambil data dari Google Sheets...");
+    try {
+      const res = await fetch(`${url}?action=getInitData`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (json.status !== "success") throw new Error(json.message || "Gagal memuat data");
+
+      // Normalisasi data (mendukung struktur dashboard maupun tabel umum)
+      if (json.data && json.data.dashboard && Array.isArray(json.data.dashboard.summaryRows)) {
+        const sRows = json.data.dashboard.summaryRows;
+        rawHeaders = ["Komponen", "Aktual", "Proyeksi Dec-26", "Carry Over", "Target Dec-26", "Target vs Proyeksi", "Target RBB", "Target Monev", "Aktual vs Monev"];
+        rawRows = sRows.map(r => [
+          r.komponen, r.aktual, r.proyeksiDec, r.carryOver,
+          r.targetDec, r.targetVsProyeksi, r.targetRbb, r.targetMonev, r.aktualVsMonev
+        ]);
+      } else if (Array.isArray(json.data) && json.data.length > 0) {
+        rawHeaders = json.data[0];
+        rawRows = json.data.slice(1);
       }
-    });
+
+      document.getElementById("lastSync").textContent = "Update: " + new Date().toLocaleTimeString("id-ID");
+      filteredRows = [...rawRows];
+      currentPage = 1;
+      renderAllViews();
+      toast("Data berhasil disinkronkan", "success");
+    } catch (err) {
+      toast("Sinkronisasi gagal: " + err.message, "danger");
+    } finally {
+      showLoading(false);
+    }
   }
 
-  function toNum(v) {
-    if (!v) return 0;
-    const n = parseFloat(String(v).replace(/\./g, "").replace(/,/g, ".").replace(/[^0-9.-]/g, ""));
+  function handleExcelImport(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    showLoading(true, "Membaca file Excel...");
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      try {
+        const data = new Uint8Array(evt.target.result);
+        const wb = XLSX.read(data, { type: "array" });
+        const sheetName = wb.SheetNames[0];
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
+        if (!rows.length) throw new Error("Sheet kosong");
+
+        rawHeaders = rows[0];
+        rawRows = rows.slice(1).filter(r => r.some(c => String(c).trim() !== ""));
+        filteredRows = [...rawRows];
+        currentPage = 1;
+        document.getElementById("lastSync").textContent = `File: ${file.name} (${sheetName})`;
+        renderAllViews();
+        toast(`Berhasil memuat ${rawRows.length} baris dari ${file.name}`, "success");
+      } catch (err) {
+        toast("Gagal membaca Excel: " + err.message, "danger");
+      } finally {
+        showLoading(false);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function parseNum(v) {
+    if (typeof v === "number") return isNaN(v) ? 0 : v;
+    const n = parseFloat(String(v || "").replace(/\./g, "").replace(/,/g, ".").replace(/[^0-9.-]/g, ""));
     return isNaN(n) ? 0 : n;
   }
 
-  function diffClass(v) {
-    const n = toNum(v);
-    return n < 0 ? "neg-val" : (n > 0 ? "pos-val" : "");
+  function renderAllViews() {
+    renderSummaryTable();
+    renderMasterTablePage();
+    renderKpiAndCharts();
   }
 
-  async function initPortal(force = false) {
-    toggleLoading(true, "Menghubungkan ke Monev_Des 2026...");
-    try {
-      const init = await callServer("getInitData", { force });
-      document.getElementById("syncTime").textContent = "Sinkron: " + init.lastUpdated;
+  function renderKpiAndCharts() {
+    const totalRow = rawRows.find(r => String(r[0]).toLowerCase().includes("total kredit")) || rawRows[0] || [];
+    const nplRow = rawRows.find(r => String(r[0]).trim().toUpperCase() === "NPL") || [];
 
-      document.getElementById("branchSheetDropdown").innerHTML =
-        (init.branchSheets || []).map(s => `<option value="${s}">${s}</option>`).join("");
+    const val1 = totalRow[1] ?? rawRows.length;
+    const val2 = totalRow[2] ?? "-";
+    const val3 = nplRow[1] ?? "-";
+    const val4 = nplRow[2] ?? "-";
 
-      const sel = document.getElementById("branchSelect");
-      sel.innerHTML = ALL_BRANCHES.map(b => `<option value="${b}">${b}</option>`).join("");
-      if (init.dashboard && init.dashboard.selectedBranch) {
-        sel.value = init.dashboard.selectedBranch;
-      }
-
-      renderSummary(init.dashboard);
-    } catch (err) {
-      notify("Gagal memuat: " + err, "danger");
-    } finally {
-      toggleLoading(false);
-    }
-  }
-
-  async function forceRefresh() {
-    tabCacheState.branch = false;
-    tabCacheState.commitment = false;
-    await initPortal(true);
-    notify("Data berhasil diperbarui dari Spreadsheet", "success");
-  }
-
-  async function onBranchChange() {
-    const branch = document.getElementById("branchSelect").value;
-    toggleLoading(true, `Memuat data ${branch}...`);
-    try {
-      const dash = await callServer("getDashboardByBranch", { branch });
-      renderSummary(dash);
-      notify(`Unit aktif: ${branch}`, "primary");
-    } catch (err) {
-      notify("Gagal ganti cabang: " + err, "danger");
-    } finally {
-      toggleLoading(false);
-    }
-  }
-
-  function renderSummary(dash) {
-    if (!dash || dash.error) return;
-    document.getElementById("branchPill").textContent = (dash.selectedBranch || "KONSOLIDASI").toUpperCase();
-
-    const rows = dash.summaryRows || [];
-    document.getElementById("matrixTbody").innerHTML = rows.map(r => {
-      const hi = r.komponen.includes("Total") || r.komponen === "NPL" ? "row-highlight" : "";
-      return `
-        <tr class="${hi}">
-          <td>${r.komponen}</td>
-          <td class="text-end">${r.aktual}</td>
-          <td class="text-end">${r.proyeksiDec}</td>
-          <td class="text-end ${diffClass(r.carryOver)}">${r.carryOver}</td>
-          <td class="text-end">${r.targetDec}</td>
-          <td class="text-end ${diffClass(r.targetVsProyeksi)}">${r.targetVsProyeksi}</td>
-          <td class="text-end">${r.targetRbb}</td>
-          <td class="text-end">${r.targetMonev}</td>
-          <td class="text-end ${diffClass(r.aktualVsMonev)}">${r.aktualVsMonev}</td>
-        </tr>`;
-    }).join("");
-
-    const map = Object.fromEntries(rows.map(r => [r.komponen, r]));
-    const tot = map["Total Kredit / Saldo Bank"] || {};
-    const l = map["L"] || {};
-    const dp = map["DP"] || {};
-    const npl = map["NPL"] || {};
-
-    const nplPct = toNum(tot.aktual) > 0 ? ((toNum(npl.aktual) / toNum(tot.aktual)) * 100).toFixed(2) + "%" : "-";
-
-    document.getElementById("kpiCards").innerHTML = `
-      <div class="col-6 col-md-4 col-xl">
-        <div class="metric-card" style="--m-color:#0e3a73;">
-          <div class="metric-label">Total Kredit Aktual</div>
-          <div class="metric-value tabular-nums">Rp ${tot.aktual || "-"}</div>
-          <div class="metric-foot">RBB: ${tot.targetRbb || "-"}</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-4 col-xl">
-        <div class="metric-card" style="--m-color:#15803d;">
-          <div class="metric-label">Kredit Lancar (L)</div>
-          <div class="metric-value text-success tabular-nums">Rp ${l.aktual || "-"}</div>
-          <div class="metric-foot">Proyeksi Dec: ${l.proyeksiDec || "-"}</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-4 col-xl">
-        <div class="metric-card" style="--m-color:#ca8a04;">
-          <div class="metric-label">DPK (DP)</div>
-          <div class="metric-value tabular-nums">Rp ${dp.aktual || "-"}</div>
-          <div class="metric-foot">Target Monev: ${dp.targetMonev || "-"}</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-6 col-xl">
-        <div class="metric-card" style="--m-color:#dc2626;">
-          <div class="metric-label">Total NPL Aktual</div>
-          <div class="metric-value text-danger tabular-nums">Rp ${npl.aktual || "-"}</div>
-          <div class="metric-foot">Target Monev: ${npl.targetMonev || "-"}</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-6 col-xl">
-        <div class="metric-card" style="--m-color:#f59e0b;">
-          <div class="metric-label">Rasio NPL Aktual</div>
-          <div class="metric-value tabular-nums">${nplPct}</div>
-          <div class="metric-foot">Proyeksi NPL: ${npl.proyeksiDec || "-"}</div>
-        </div>
-      </div>
+    document.getElementById("kpiGrid").innerHTML = `
+      <div class="col-6 col-xl-3"><div class="kpi-card" style="--k-color:#14539e"><div class="kpi-lbl">Metrik Utama / Baris</div><div class="kpi-val num">${val1}</div><div class="small text-muted">Total baris aktif: ${rawRows.length}</div></div></div>
+      <div class="col-6 col-xl-3"><div class="kpi-card" style="--k-color:#0284c7"><div class="kpi-lbl">Proyeksi / Kolom 3</div><div class="kpi-val num">${val2}</div><div class="small text-muted">Pemantauan periode berjalan</div></div></div>
+      <div class="col-6 col-xl-3"><div class="kpi-card" style="--k-color:#dc2626"><div class="kpi-lbl">NPL / Nilai Kritis</div><div class="kpi-val num text-danger">${val3}</div><div class="small text-muted">Evaluasi kualitas portofolio</div></div></div>
+      <div class="col-6 col-xl-3"><div class="kpi-card" style="--k-color:#15803d"><div class="kpi-lbl">Proyeksi NPL / Kolom 3</div><div class="kpi-val num text-success">${val4}</div><div class="small text-muted">Target perbaikan berkelanjutan</div></div></div>
     `;
 
-    drawCharts(rows);
-  }
+    const chartSource = rawRows.slice(0, 7);
+    const labels = chartSource.map(r => String(r[0] || "-").slice(0, 14));
+    const s1 = chartSource.map(r => parseNum(r[1]) / 1e9 || parseNum(r[1]));
+    const s2 = chartSource.map(r => parseNum(r[2]) / 1e9 || parseNum(r[2]));
 
-  function drawCharts(rows) {
-    const kRows = rows.filter(r => ["L", "DP", "KL", "D", "M"].includes(r.komponen));
-    const labels = kRows.map(r => r.komponen);
-    const akt = kRows.map(r => toNum(r.aktual) / 1e9);
-    const pro = kRows.map(r => toNum(r.proyeksiDec) / 1e9);
-    const rbb = kRows.map(r => toNum(r.targetRbb) / 1e9);
-
-    if (barChartObj) barChartObj.destroy();
-    barChartObj = new Chart(document.getElementById("barChart"), {
+    if (barChart) barChart.destroy();
+    barChart = new Chart(document.getElementById("mainBarChart"), {
       type: "bar",
       data: {
         labels,
         datasets: [
-          { label: "Aktual", data: akt, backgroundColor: "#0e3a73" },
-          { label: "Proyeksi Dec-26", data: pro, backgroundColor: "#0284c7" },
-          { label: "Target RBB", data: rbb, backgroundColor: "#cbd5e1" }
+          { label: rawHeaders[1] || "Seri 1", data: s1, backgroundColor: "#14539e" },
+          { label: rawHeaders[2] || "Seri 2", data: s2, backgroundColor: "#0ea5e9" }
         ]
       },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
     });
 
-    if (pieChartObj) pieChartObj.destroy();
-    pieChartObj = new Chart(document.getElementById("pieChart"), {
+    if (doughnutChart) doughnutChart.destroy();
+    doughnutChart = new Chart(document.getElementById("subDoughnutChart"), {
       type: "doughnut",
       data: {
         labels,
-        datasets: [{ data: akt, backgroundColor: ["#15803d", "#eab308", "#f97316", "#ef4444", "#7f1d1d"] }]
+        datasets: [{ data: s1, backgroundColor: ["#14539e", "#0ea5e9", "#15803d", "#f59e0b", "#ef4444", "#64748b", "#7c3aed"] }]
       },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
     });
   }
 
-  function ensureLoaded(key) {
-    if (key === "branch") {
-      setExportTarget("branchGridTable");
-      if (!tabCacheState.branch) {
-        loadSheetInto("branch", document.getElementById("branchSheetDropdown").value || "1_KCU");
-        tabCacheState.branch = true;
-      }
-    } else if (key === "commitment") {
-      setExportTarget("commitGridTable");
-      if (!tabCacheState.commitment) {
-        loadSheetInto("commitment", "KOMITMEN DES");
-        tabCacheState.commitment = true;
-      }
+  function renderSummaryTable() {
+    document.getElementById("summaryHead").innerHTML = rawHeaders.map(h => `<th>${h || "-"}</th>`).join("");
+    document.getElementById("summaryBody").innerHTML = rawRows.slice(0, 50).map(r =>
+      `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`
+    ).join("");
+    document.getElementById("summaryRowCount").textContent = `${Math.min(rawRows.length, 50)} dari ${rawRows.length} baris`;
+  }
+
+  function renderMasterTablePage() {
+    document.getElementById("masterHead").innerHTML = rawHeaders.map(h => `<th>${h || "-"}</th>`).join("");
+    const totalPages = Math.max(1, Math.ceil(filteredRows.length / APP_CONFIG.pageSize));
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    const start = (currentPage - 1) * APP_CONFIG.pageSize;
+    const slice = filteredRows.slice(start, start + APP_CONFIG.pageSize);
+
+    document.getElementById("masterBody").innerHTML = slice.map(r =>
+      `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`
+    ).join("");
+    document.getElementById("pageInfo").textContent = `Halaman ${currentPage} dari ${totalPages} (${filteredRows.length} baris)`;
+  }
+
+  function debouncedFilter() {
+    clearTimeout(filterTimer);
+    filterTimer = setTimeout(() => {
+      const q = document.getElementById("quickSearch").value.toLowerCase().trim();
+      filteredRows = !q ? [...rawRows] : rawRows.filter(r => r.join(" ").toLowerCase().includes(q));
+      currentPage = 1;
+      renderMasterTablePage();
+    }, 200);
+  }
+
+  function prevPage() {
+    if (currentPage > 1) {
+      currentPage--;
+      renderMasterTablePage();
     }
   }
 
-  function switchCommitSheet(btn) {
-    document.querySelectorAll("#commitSheetBtns button").forEach(b => b.className = "btn btn-sm btn-outline-primary");
-    btn.className = "btn btn-sm btn-primary";
-    loadSheetInto("commitment", btn.dataset.sheet);
-  }
-
-  async function loadSheetInto(mode, sheetName) {
-    const wrapId = mode === "branch" ? "branchTableWrap" : "commitTableWrap";
-    const tblId = mode === "branch" ? "branchGridTable" : "commitGridTable";
-    exportTableId = tblId;
-
-    toggleLoading(true, `Membaca ${sheetName}...`);
-    try {
-      const rows = await callServer("getGenericSheetData", { sheet: sheetName, limit: 350 });
-      renderGrid(rows, wrapId, tblId);
-    } catch (err) {
-      document.getElementById(wrapId).innerHTML = `<div class="alert alert-danger m-2">${err}</div>`;
-    } finally {
-      toggleLoading(false);
+  function nextPage() {
+    const totalPages = Math.max(1, Math.ceil(filteredRows.length / APP_CONFIG.pageSize));
+    if (currentPage < totalPages) {
+      currentPage++;
+      renderMasterTablePage();
     }
   }
 
-  function renderGrid(rows, wrapId, tblId) {
-    const wrap = document.getElementById(wrapId);
-    if (!rows || rows.length === 0) {
-      wrap.innerHTML = `<div class="p-4 text-center text-muted small">Tidak ada data.</div>`;
-      return;
-    }
-    const th = rows[0].map(h => `<th>${h || "-"}</th>`).join("");
-    const tb = rows.slice(1).map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("");
-    wrap.innerHTML = `<table class="table table-bordered table-striped table-hover mb-0" id="${tblId}"><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table>`;
-  }
-
-  function filterRows(wrapId, kw) {
-    const q = kw.toLowerCase().trim();
-    document.querySelectorAll(`#${wrapId} tbody tr`).forEach(tr => {
-      tr.style.display = tr.textContent.toLowerCase().includes(q) ? "" : "none";
-    });
-  }
-
-  async function searchDebiturSubmit(e) {
+  async function submitForm(e) {
     e.preventDefault();
-    const q = document.getElementById("qDebitur").value.trim();
-    const branch = document.getElementById("qBranch").value.trim();
-    toggleLoading(true, "Mencari debitur...");
-    try {
-      const res = await callServer("searchDebitur", { q, branch });
-      const rows = res.headers && res.headers.length ? [res.headers, ...(res.rows || [])] : [];
-      document.getElementById("debiturCountLabel").textContent = `${res.rows ? res.rows.length : 0} data ditemukan`;
-      renderGrid(rows, "debiturTableWrap", "debiturResultTable");
-      exportTableId = "debiturResultTable";
-    } catch (err) {
-      notify("Gagal mencari: " + err, "danger");
-    } finally {
-      toggleLoading(false);
-    }
-  }
+    const url = getGasUrl();
+    if (!url) return toast("Atur URL Apps Script terlebih dahulu di tab Koneksi & Impor Excel", "warning");
 
-  function clearDebitur() {
-    document.getElementById("qDebitur").value = "";
-    document.getElementById("qBranch").value = "";
-    document.getElementById("debiturCountLabel").textContent = "Siap mencari";
-    document.getElementById("debiturTableWrap").innerHTML = `<div class="p-4 text-center text-muted small">Masukkan kata kunci lalu tekan <strong>Cari</strong>.</div>`;
-  }
-
-  async function submitEntryForm(e) {
-    e.preventDefault();
     const payload = {
       type: "APPEND_ROW",
-      sheetName: document.getElementById("entrySheet").value,
+      sheetName: document.getElementById("fTarget").value.trim(),
       rowData: [
         new Date().toLocaleDateString("id-ID"),
-        document.getElementById("entryBranch").value.trim(),
-        document.getElementById("entryDesc").value.trim(),
-        Number(document.getElementById("entryNominal").value),
-        document.getElementById("entryStatus").value
+        document.getElementById("fUnit").value.trim(),
+        document.getElementById("fDesc").value.trim(),
+        Number(document.getElementById("fNominal").value),
+        document.getElementById("fStatus").value.trim()
       ]
     };
-    toggleLoading(true, "Menyimpan data...");
+
+    showLoading(true, "Mengirim data...");
     try {
-      const res = await callServer("processWriteAction", payload);
-      notify(res.message, "success");
+      const res = await fetch(url, { method: "POST", body: JSON.stringify(payload) });
+      const json = await res.json();
+      if (json.status !== "success") throw new Error(json.message);
+      toast("Data berhasil dikirim ke Google Sheets", "success");
       e.target.reset();
-      tabCacheState.commitment = false;
     } catch (err) {
-      notify("Gagal menyimpan: " + err, "danger");
+      toast("Gagal mengirim: " + err.message, "danger");
     } finally {
-      toggleLoading(false);
+      showLoading(false);
     }
   }
 
-  function exportToExcel() {
-    const el = exportTableId ? document.getElementById(exportTableId) : null;
-    if (!el) return notify("Tidak ada tabel aktif untuk diunduh.", "warning");
-    const wb = XLSX.utils.table_to_book(el, { sheet: "MONBIS_MONEV" });
-    const br = document.getElementById("branchPill").textContent.replace(/[^a-zA-Z0-9_-]/g, "_");
-    XLSX.writeFile(wb, `MONBIS_${br}_${new Date().toISOString().slice(0, 10)}.xlsx`);
-    notify("File Excel berhasil diunduh", "success");
+  function exportTable(tableId, prefix) {
+    const tbl = document.getElementById(tableId);
+    if (!tbl || !tbl.rows.length) return toast("Tidak ada data untuk diekspor", "warning");
+    const wb = XLSX.utils.table_to_book(tbl, { sheet: "Export" });
+    XLSX.writeFile(wb, `${prefix}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    toast("File Excel berhasil diunduh", "success");
   }
 
-  window.addEventListener("DOMContentLoaded", () => initPortal(false));
+  window.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("cfgGasUrl").value = getGasUrl();
+    if (getGasUrl()) syncFromApi();
+  });
 </script>
 </body>
 </html>
